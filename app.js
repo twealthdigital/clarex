@@ -186,7 +186,7 @@ big.querySelector(':scope > svg').remove(); // the name moves up so it stays in 
 big.querySelector('path[stroke="#e8bf8c"]').remove();
 const [brand, scent] = big.querySelectorAll('text');
 brand.setAttribute('y', 122);
-scent.setAttribute('y', 146);
+scent.setAttribute('y', 138);
 big.removeAttribute('id');
 big.removeAttribute('style');
 big.setAttribute('class', 'can');

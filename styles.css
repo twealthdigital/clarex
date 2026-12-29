@@ -76,3 +76,10 @@ body{background:#0b0402}
 .banner{isolation:isolate}
 .notch{z-index:2}
 .dots i:nth-child(2){background:#2a1206}
+@font-face{font-family:"EB Garamond";font-weight:800;font-display:swap;src:url(assets/eb-garamond-800.woff2) format("woff2")}
+.banner{height:250px;padding:18px}
+.banner h2{margin:0 0 14px;font:800 clamp(23px,calc(10vw - 8px),35px)/.98 "EB Garamond",Georgia,serif}
+#home .banner button{font:800 17px "EB Garamond",Georgia,serif}
+#home .banner button i svg{width:25px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.art{width:56%}
+.art .can{right:-10px;height:min(164vw,700px)}
