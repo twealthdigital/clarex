@@ -12,4 +12,4 @@ The Jo Malone name and bottles in the mockup show layout and mood only. The app 
 Mobile only. White screens, deep brown #2a1206 buttons, serif type (EB Garamond), brown stars, soft beige cards.
 
 ## Where things live
-Only the load screen is built so far: `index.html`, `styles.css`, `assets/`. The screens above are still to be built.
+Built so far: the intro (spray bottle, logo outline, satin video, logo fill, loading bar) and a plain Welcome screen. Files: `index.html`, `styles.css`, `app.js`, `assets/`. The screens above are still to be built.

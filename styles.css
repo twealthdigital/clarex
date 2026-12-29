@@ -1,9 +1,19 @@
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#1c0b03}
-#loader{position:relative;max-width:430px;height:100dvh;margin:auto;overflow:hidden;background:url(assets/satin.jpg) center/cover;display:flex;align-items:center;justify-content:center}
-img{width:115%;max-width:none;animation:logo 1.4s ease-out both}
-.bar{position:absolute;bottom:calc(60px + env(safe-area-inset-bottom));width:120px;height:2px;background:#fff3;overflow:hidden}
-.bar span{display:block;width:40%;height:100%;background:#fff;animation:load 1.2s ease-in-out infinite}
-@keyframes logo{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
-@keyframes load{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
-@media(prefers-reduced-motion:reduce){img,.bar span{animation:none}.bar span{width:100%}}
+[hidden]{display:none!important}
+body{background:#0b0402}
+#app,#loader,#welcome{width:100%;height:100dvh;overflow:hidden}
+#app{position:relative;max-width:430px;margin:auto}
+#loader,#welcome{position:absolute;inset:0;transition:opacity .6s}
+#loader{background:radial-gradient(circle at 50% 40%,#1d0c04,#070201 75%)}
+#bg,#mist{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#bg{object-fit:cover;opacity:0}
+#logo{position:absolute;left:5%;width:90%;top:38%;transform:translateY(-50%);overflow:visible}
+.outline path{fill:none;stroke:#f1c48e;stroke-width:2.5;stroke-dasharray:1;stroke-dashoffset:1;stroke-linejoin:round}
+.outline{filter:drop-shadow(0 0 5px #c7773a)}
+.solid{fill:#fff;fill-rule:evenodd}
+#bottle{position:absolute;left:0;top:0;height:54%;aspect-ratio:110/380;overflow:visible;filter:drop-shadow(0 14px 18px #000a) drop-shadow(0 0 14px #9a552855);visibility:hidden}
+#bar{position:absolute;left:calc(50% - 70px);width:140px;height:3px;bottom:calc(70px + env(safe-area-inset-bottom));background:#fff3;border-radius:3px;overflow:hidden;opacity:0}
+#bar span{display:block;height:100%;background:#fff;transform-origin:left;transform:scaleX(0)}
+#welcome{display:flex;align-items:center;justify-content:center;background:#1c0b03;color:#fff;font:400 44px Georgia,serif;animation:in .8s both}
+#welcome h1{font:inherit}
+@keyframes in{from{opacity:0}}
