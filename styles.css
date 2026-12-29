@@ -1,13 +1,12 @@
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 body{background:#0b0402}
-#app,#loader,#welcome{width:100%;height:100dvh;overflow:hidden}
+#app,#loader{width:100%;height:100dvh;overflow:hidden}
 #app{position:relative;max-width:430px;margin:auto}
-#loader,#welcome{position:absolute;inset:0;transition:opacity .6s}
-#loader{background:radial-gradient(circle at 50% 40%,#1d0c04,#070201 75%)}
+#loader{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#1d0c04,#070201 75%)}
 #bg,#mist{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #bg{object-fit:cover;opacity:0}
-#logo{position:absolute;left:5%;width:90%;top:38%;transform:translateY(-50%);overflow:visible}
+#logo{position:absolute;left:5%;width:90%;top:5%;height:48%;overflow:visible}
 #glow{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 80% 45% at 48% 45%,#8a431a66,#4a200a33 55%,transparent 75%)}
 #mist{filter:saturate(1.1)}
 .outline use{fill:none;stroke:#f1c48e;stroke-width:1.3;stroke-linejoin:round}
@@ -17,22 +16,14 @@ body{background:#0b0402}
 #full{opacity:0}
 #nib{fill:#fff4e2;opacity:0;filter:drop-shadow(0 0 8px #ffb870)}
 #bottle{position:absolute;left:0;top:0;height:96%;aspect-ratio:120/430;overflow:visible;filter:drop-shadow(0 16px 20px #000b) drop-shadow(0 0 16px #b5652f55);visibility:hidden}
-#welcome{--paper:#fbf5ee;--ink:#2a1206;z-index:2;background:#1c0b03 url(assets/satin.jpg) center/cover;color:var(--paper);font-family:Georgia,serif;animation:in .8s both}
-#welcome h1{position:absolute;top:calc(32px + env(safe-area-inset-top,0px));left:28px;font:400 22px Georgia,serif;letter-spacing:3px}
-#welcome>p{position:absolute;left:28px;bottom:132px;font-size:36px;line-height:1.2;text-shadow:0 2px 12px #000a}
-#welcome button{border:0;background:none;font:18px Georgia,serif;cursor:pointer}
-#welcome button:focus-visible{outline:2px solid #c7773a;outline-offset:-6px}
-.shaped{position:absolute;right:0;bottom:0;width:62%;height:calc(84px + env(safe-area-inset-bottom,0px));color:var(--ink)}
-.shaped svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--paper)}
-.shaped span{position:relative;display:block;padding-left:24%}
-#shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .4s}
-#sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;display:flex;flex-direction:column;color:var(--ink);transform:translateY(100%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility .45s}
-#sheet>svg{display:block;flex:none;width:100%;height:84px;fill:var(--paper);margin-bottom:-1px}
-#sheet .body{background:var(--paper);overflow-y:auto;padding:4px 28px calc(24px + env(safe-area-inset-bottom,0px))}
-#sheet h2{font:400 30px Georgia,serif;margin-bottom:16px}
-#sheet p{font-size:17px;line-height:1.55;margin-bottom:14px}
-#welcome #close{color:var(--ink);padding:14px 0;text-decoration:underline}
-.open #sheet{transform:none;visibility:visible}
-.open #shade{opacity:.55;pointer-events:auto}
-@media (prefers-reduced-motion:reduce){#sheet,#shade{transition:none}}
-@keyframes in{from{opacity:0}}
+#sheet{--paper:#fbf5ee;--ink:#2a1206;position:absolute;left:0;right:0;bottom:0;z-index:2;color:var(--ink);font-family:Georgia,serif;transform:translateY(100%);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+#sheet.up{transform:none}
+.curve{display:block;width:100%;height:70px;fill:var(--paper);margin-bottom:-1px}
+#sheet .body{background:var(--paper)}
+#sheet h2{font:400 28px Georgia,serif;padding:0 28px 10px}
+#sheet p{font-size:16px;line-height:1.5;padding:0 28px 16px}
+.shaped{display:block;position:relative;margin-left:auto;width:62%;height:calc(80px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);border:0;background:none;color:var(--paper);font:18px Georgia,serif;cursor:pointer}
+.shaped svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--ink)}
+.shaped span{position:relative;display:block;padding-left:22%}
+.shaped:focus-visible{outline:2px solid #c7773a;outline-offset:-6px}
+@media (prefers-reduced-motion:reduce){#sheet{transition:none}}

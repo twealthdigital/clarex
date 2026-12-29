@@ -160,26 +160,12 @@ function frame(now) {
   $('#full').style.opacity = span(t, at(6.9), at(7.2));
   $('#wipeRect').setAttribute('width', 730 * smooth(span(t, at(6.8), at(7.8))));
 
-  // 4. next screen as soon as the drawing is done
-  if (t > 5 && !done) {
-    done = true;
-    $('#welcome').hidden = false;
-    loader.style.opacity = 0;
-    setTimeout(() => { loader.hidden = true; video.pause(); }, 900);
-    return;
-  }
+  // 4. the sheet rises as the logo comes to the center
+  if (t > 3) { $('#sheet').classList.add('up'); $('#sheet').inert = false; }
+
+  // the video and logo stay on screen once the drawing is done
+  if (t > 5) { done = true; return; }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
-// onboarding sheet
-function setSheet(open) {
-  $('#welcome').classList.toggle('open', open);
-  $('#sheet').inert = !open;
-  $('#open').inert = open;
-  $('#open').setAttribute('aria-expanded', open);
-  (open ? $('#close') : $('#open')).focus({preventScroll: true});
-}
-$('#open').onclick = () => setSheet(true);
-$('#close').onclick = $('#shade').onclick = () => setSheet(false);
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').inert) setSheet(false); });
