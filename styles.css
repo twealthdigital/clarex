@@ -58,12 +58,21 @@ body{background:#0b0402}
 .banner button i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:#111;font-style:normal}
 .art{position:absolute;right:8px;bottom:6px;width:38%;height:94%}
 .art svg{position:absolute;bottom:0;overflow:visible;filter:drop-shadow(0 6px 6px #0005)}
-.art .leaf{left:0;width:44%;height:55%}
-.art .can1{left:24%;width:42%;height:100%}
-.art .can2{right:0;width:34%;height:74%}
 .dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
 .dots i{width:7px;height:7px;border-radius:4px;background:#d8d4d0}
 .dots i:nth-child(2){width:20px;background:#bdd474}
 .banner{height:198px}
 .notch{position:absolute;left:50%;bottom:-1px;width:160px;height:26px;translate:-50% 0;fill:#f8f6f4}
 .dots{position:relative;margin-top:-16px}
+.banner{background:#2a1206;color:#fff}
+.satin{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0402b3,#0b040233 60%,transparent)}
+.banner small,.banner h2,#home .banner button,.art,.notch{z-index:1}
+.banner small{position:relative}
+.art{right:0;top:0;bottom:0;width:48%;height:auto}
+.art .can{right:14px;top:0;bottom:auto;height:538px}
+.banner small,#home .banner button{background:#fff;color:#111}
+.banner button i{background:#111;color:#fff}
+.banner{isolation:isolate}
+.notch{z-index:2}
+.dots i:nth-child(2){background:#2a1206}

@@ -174,16 +174,20 @@ requestAnimationFrame(frame);
 $('.cutout').onclick = () => {
   $('#home').hidden = false;
   $('#sheet').inert = true;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('.satin').play().catch(() => {});
   setTimeout(() => video.pause(), 600);
 };
 
-// banner products: two copies of the CLAR_EX can
-['can1', 'can2'].forEach(name => {
-  const can = bottle.cloneNode(true);
-  can.querySelector('defs').remove(); // gradients are shared with the intro can
-  can.querySelector('#press').removeAttribute('id');
-  can.removeAttribute('id');
-  can.removeAttribute('style');
-  can.setAttribute('class', name);
-  $('.art').append(can);
-});
+// banner product: one oversized copy of the CLAR_EX can, cropped by the banner
+const big = bottle.cloneNode(true);
+big.querySelector('defs').remove(); // gradients are shared with the intro can
+big.querySelector('#press').removeAttribute('id');
+big.querySelector(':scope > svg').remove(); // the name moves up so it stays in view
+big.querySelector('path[stroke="#e8bf8c"]').remove();
+const [brand, scent] = big.querySelectorAll('text');
+brand.setAttribute('y', 122);
+scent.setAttribute('y', 146);
+big.removeAttribute('id');
+big.removeAttribute('style');
+big.setAttribute('class', 'can');
+$('.art').append(big);
