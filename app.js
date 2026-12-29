@@ -171,3 +171,15 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+// onboarding sheet
+function setSheet(open) {
+  $('#welcome').classList.toggle('open', open);
+  $('#sheet').inert = !open;
+  $('#open').inert = open;
+  $('#open').setAttribute('aria-expanded', open);
+  (open ? $('#close') : $('#open')).focus({preventScroll: true});
+}
+$('#open').onclick = () => setSheet(true);
+$('#close').onclick = $('#shade').onclick = () => setSheet(false);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').inert) setSheet(false); });

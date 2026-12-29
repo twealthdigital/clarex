@@ -51,7 +51,24 @@
   <rect x="31" y="98" width="4" height="310" fill="#fff" opacity=".22"/>
 </svg>
   </section>
-  <section id="welcome" hidden><h1>Welcome</h1></section>
+  <section id="welcome" hidden>
+    <h1>CLAR_EX</h1>
+    <p>Chocolate Musk,<br>made to linger.</p>
+    <button id="open" class="shaped" aria-controls="sheet" aria-expanded="false">
+      <svg viewBox="0 0 220 84" preserveAspectRatio="none" aria-hidden="true"><path d="M0 84C46 84 50 74 68 42S96 0 138 0H220V84Z"/></svg>
+      <span>Get started</span>
+    </button>
+    <div id="shade"></div>
+    <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" inert>
+      <svg viewBox="0 0 400 84" preserveAspectRatio="none" aria-hidden="true"><path d="M0 84H150C196 84 200 74 218 42S246 0 288 0H400V84Z"/></svg>
+      <div class="body">
+        <h2 id="sheetTitle">Find your scent</h2>
+        <p>CLAR_EX Chocolate Musk is a warm perfumed spray in a 200 ml bottle.</p>
+        <p>Spray it on your pulse points, such as your wrists and neck, and let it settle without rubbing.</p>
+        <button id="close">Back</button>
+      </div>
+    </div>
+  </section>
 </main>
 <script src="app.js"></script>
 </body>
