@@ -5,8 +5,8 @@ const outlines = [...document.querySelectorAll('.outline')];
 const pens = [...document.querySelectorAll('.pen')];
 // each sprayed piece: its group, its shape, and where it lands while small (share of screen)
 const piece = (g, id, x, y, scale) => ({g: $(g), shape: $(id), len: $(id).getTotalLength(), box: $(id).getBBox(), x, y, scale});
-const mono = piece('#gMono', '#mono', .66, .22, .46);
-const word = piece('#gWord', '#word', .66, .40, .48);
+const mono = piece('#gMono', '#mono', .5, .27, .46);
+const word = piece('#gWord', '#word', .5, .43, .48);
 
 let W, H;
 function resize() {
@@ -41,25 +41,24 @@ function sprite(rgb, grains) {
 const puff = sprite('150,78,32', 500), drop = sprite('255,205,150', 0);
 let parts = [];
 
-// the nozzle sits at (80, 22) inside the 120 x 430 can drawing
-const PRESS = [[2.1, 3.3], [4.8, 6]]; // first press: logo, second press: name
+// the nozzle sits at (44, 22) inside the 120 x 430 can drawing
+const PRESS = [[1.4, 2.4], [3.3, 4.3]]; // first press: logo, second press: name
 let nozzle = {x: 0, y: 0}, angle = 0;
-const aimAt = (from, to) => Math.atan2((to.y - from.y) * H, (to.x - from.x) * W) * 180 / Math.PI;
 
 function placeBottle(t) {
-  const first = {x: .14, y: .57}, second = {x: .14, y: .52}, away = {x: -.7, y: 1.15};
-  first.a = aimAt(first, mono); second.a = aimAt(second, word); away.a = 0;
-  let from = away, to = first, k = out(span(t, .3, 1.9));
-  if (t >= 3.5) { from = first; to = second; k = smooth(span(t, 3.5, 4.6)); }
-  if (t >= 6.2) { from = second; to = away; k = smooth(span(t, 6.2, 7.8)); }
+  // the can leans along the bottom, then lifts and tips over to aim under the logo
+  const first = {x: .84, y: .71, a: 60}, second = {x: .86, y: .66, a: 44}, away = {x: -.5, y: 1.2, a: 20};
+  let from = away, to = first, k = out(span(t, .3, 1.2));
+  if (t >= 2.6) { from = first; to = second; k = smooth(span(t, 2.6, 3.1)); }
+  if (t >= 4.5) { from = second; to = away; k = smooth(span(t, 4.5, 5.7)); }
   nozzle = {x: mix(from.x, to.x, k) * W, y: mix(from.y, to.y, k) * H};
   angle = mix(from.a, to.a, k);
   const s = bottle.clientHeight / 430;
   const down = Math.max(...PRESS.map(([a, b]) => span(t, a - .2, a) - span(t, b, b + .15)));
   const kick = PRESS.some(([a, b]) => t > a && t < b) ? rnd(-1, 1) : 0;
-  bottle.style.visibility = t > .3 && t < 7.8 ? 'visible' : 'hidden';
-  bottle.style.transformOrigin = `${80*s}px ${22*s}px`;
-  bottle.style.transform = `translate(${nozzle.x - 80*s + kick}px, ${nozzle.y - 22*s}px) rotate(${angle}deg)`;
+  bottle.style.visibility = t > .3 && t < 5.7 ? 'visible' : 'hidden';
+  bottle.style.transformOrigin = `${44*s}px ${22*s}px`;
+  bottle.style.transform = `translate(${nozzle.x - 44*s + kick}px, ${nozzle.y - 22*s}px) rotate(${angle}deg)`;
   press.setAttribute('transform', `translate(0 ${10 * down})`);
 }
 
@@ -69,11 +68,11 @@ function placePiece(p, t, start) {
   const cx = p.box.x + p.box.width / 2, cy = p.box.y + p.box.height / 2;
   const toSvg = (x, y) => ({x: (x + box.left - m.e) / m.a, y: (y + box.top - m.f) / m.d});
   const a = toSvg(nozzle.x, nozzle.y), b = toSvg(p.x * W, p.y * H);
-  const fly = out(span(t, start, start + 1.4)), home = smooth(span(t, 6.9, 8.6));
+  const fly = out(span(t, start, start + .5)), home = smooth(span(t, 5.1, 6.8));
   const x = mix(mix(a.x, b.x, fly), cx, home), y = mix(mix(a.y, b.y, fly), cy, home);
   const s = mix(mix(.02, p.scale, fly), 1, home);
   p.g.setAttribute('transform', `translate(${x} ${y}) scale(${s}) translate(${-cx} ${-cy})`);
-  p.g.querySelector('.outline').style.opacity = span(t, start, start + .25) * (1 - span(t, 10.9, 11.4));
+  p.g.querySelector('.outline').style.opacity = span(t, start, start + .25) * (1 - span(t, 9.1, 9.6));
 }
 
 // a random point on a piece's outline, in screen pixels
@@ -84,22 +83,22 @@ function onPiece(p) {
 }
 
 function spray(dt, p, flight) {
-  const aim = angle * Math.PI / 180;
+  const aim = Math.atan2(p.y * H - nozzle.y, p.x * W - nozzle.x);
   const reach = Math.hypot(p.x * W - nozzle.x, p.y * H - nozzle.y);
   const add = (kind, spread, v, life, size) => {
     const a = aim + (Math.random() + Math.random() - 1) * spread;
     parts.push({kind, x: nozzle.x, y: nozzle.y, vx: Math.cos(a)*v, vy: Math.sin(a)*v, age: 0, life, size});
   };
-  for (let i = 0; i < dt * 1600; i++) add('drop', .36, reach * rnd(1.3, 3.4), rnd(.4, 1.1), rnd(1, 3));
-  for (let i = 0; i < dt * 220; i++) add('puff', .3, reach * rnd(1.1, 2.8), rnd(1, 1.8), rnd(14, 30));
+  for (let i = 0; i < dt * 1600; i++) add('drop', .36, reach * rnd(2.4, 5), rnd(.35, .9), rnd(1, 3));
+  for (let i = 0; i < dt * 220; i++) add('puff', .3, reach * rnd(2, 4.2), rnd(.8, 1.5), rnd(14, 30));
   // droplets that carry the shape out of the nozzle
   if (flight < 1) for (let i = 0; i < dt * 300; i++)
-    parts.push({kind: 'ink', x0: nozzle.x, y0: nozzle.y, to: onPiece(p), age: 0, life: rnd(.2, .4), size: rnd(1.2, 3)});
+    parts.push({kind: 'ink', x0: nozzle.x, y0: nozzle.y, to: onPiece(p), age: 0, life: rnd(.1, .22), size: rnd(1.2, 3)});
 }
 
 function drawSpray(dt, t) {
   ctx.clearRect(0, 0, W, H);
-  const fade = 1 - span(t, 7, 8.4);
+  const fade = 1 - span(t, 5.2, 6.6);
   parts = parts.filter(p => (p.age += dt) < p.life && fade > 0);
   for (const p of parts) {
     const k = p.age / p.life;
@@ -124,7 +123,7 @@ function drawSpray(dt, t) {
 }
 
 let t = 0, last, done = false;
-if (matchMedia('(prefers-reduced-motion: reduce)').matches) t = 12;
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) t = 10;
 
 function frame(now) {
   const dt = Math.min(.05, (now - (last ?? now)) / 1000); last = now; t += dt;
@@ -135,17 +134,17 @@ function frame(now) {
   placePiece(word, t, PRESS[1][0]);
   [mono, word].forEach((p, i) => {
     const [a, b] = PRESS[i];
-    if (t > a && t < b) spray(dt, p, span(t, a, a + 1.4));
+    if (t > a && t < b) spray(dt, p, span(t, a, a + .5));
   });
   drawSpray(dt, t);
-  $('#glow').style.opacity = smooth(span(t, 2, 2.6)) * (1 - span(t, 6.8, 8));
+  $('#glow').style.opacity = smooth(span(t, 1.3, 1.8)) * (1 - span(t, 5, 6.2));
 
   // 2. satin video fades in while the logo grows into the middle
-  if (t > 6.9 && video.paused && !done) video.play().catch(() => {});
-  video.style.opacity = smooth(span(t, 7, 8.8));
+  if (t > 5.1 && video.paused && !done) video.play().catch(() => {});
+  video.style.opacity = smooth(span(t, 5.2, 7));
 
   // 3. C, E and the L sweep write themselves solid, then the name
-  const at = x => 7.7 + (x - 4.8) * 1.15;
+  const at = x => 5.9 + (x - 4.8) * 1.15;
   const times = [[4.8, 5.6], [5.45, 5.85], [5.75, 6.05], [5.9, 6.25], [6.15, 6.3], [6.25, 6.85], [6.75, 7]].map(r => r.map(at));
   let tip;
   pens.forEach((p, i) => {
@@ -161,13 +160,13 @@ function frame(now) {
   $('#wipeRect').setAttribute('width', 730 * smooth(span(t, at(6.8), at(7.8))));
 
   // 4. loading bar rises from the bottom, pauses a moment, then loads
-  const rise = out(span(t, 10.8, 11.7));
+  const rise = out(span(t, 9, 9.9));
   bar.style.opacity = rise;
   bar.style.transform = `translateY(${(1 - rise) * 130}px)`;
-  bar.firstElementChild.style.transform = `scaleX(${smooth(span(t, 11.8, 13.9))})`;
+  bar.firstElementChild.style.transform = `scaleX(${smooth(span(t, 10, 12.1))})`;
 
   // 5. next screen
-  if (t > 14.2 && !done) {
+  if (t > 12.4 && !done) {
     done = true;
     $('#welcome').hidden = false;
     loader.style.opacity = 0;
