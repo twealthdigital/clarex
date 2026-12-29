@@ -64,3 +64,6 @@ body{background:#0b0402}
 .dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
 .dots i{width:7px;height:7px;border-radius:4px;background:#d8d4d0}
 .dots i:nth-child(2){width:20px;background:#bdd474}
+.banner{height:198px}
+.notch{position:absolute;left:50%;bottom:-1px;width:160px;height:26px;translate:-50% 0;fill:#f8f6f4}
+.dots{position:relative;margin-top:-16px}
