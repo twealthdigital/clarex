@@ -42,21 +42,22 @@ const puff = sprite('150,78,32', 500), drop = sprite('255,205,150', 0);
 let parts = [];
 
 // the nozzle sits at (44, 22) inside the 120 x 430 can drawing
-const PRESS = [[1.4, 2.4], [3.3, 4.3]]; // first press: logo, second press: name
+const PRESS = [[.8, 1.4], [1.85, 2.45]]; // first press: logo, second press: name
 let nozzle = {x: 0, y: 0}, angle = 0;
 
 function placeBottle(t) {
   // the can leans along the bottom, then lifts and tips over to aim under the logo
-  const first = {x: .84, y: .71, a: 60}, second = {x: .86, y: .66, a: 44}, away = {x: -.5, y: 1.2, a: 20};
-  let from = away, to = first, k = out(span(t, .3, 1.2));
-  if (t >= 2.6) { from = first; to = second; k = smooth(span(t, 2.6, 3.1)); }
-  if (t >= 4.5) { from = second; to = away; k = smooth(span(t, 4.5, 5.7)); }
+  const first = {x: .84, y: .8, a: 60}, second = {x: .86, y: .75, a: 44};
+  const enter = {x: -.5, y: 1.2, a: 20}, exit = {x: 1.5, y: 1.25, a: 60}; // leaves by the bottom right
+  let from = enter, to = first, k = out(span(t, .15, .7));
+  if (t >= 1.55) { from = first; to = second; k = smooth(span(t, 1.55, 1.75)); }
+  if (t >= 2.6) { from = second; to = exit; k = Math.pow(span(t, 2.6, 3.1), 2); }
   nozzle = {x: mix(from.x, to.x, k) * W, y: mix(from.y, to.y, k) * H};
   angle = mix(from.a, to.a, k);
   const s = bottle.clientHeight / 430;
-  const down = Math.max(...PRESS.map(([a, b]) => span(t, a - .2, a) - span(t, b, b + .15)));
+  const down = Math.max(...PRESS.map(([a, b]) => span(t, a - .08, a) - span(t, b, b + .08)));
   const kick = PRESS.some(([a, b]) => t > a && t < b) ? rnd(-1, 1) : 0;
-  bottle.style.visibility = t > .3 && t < 5.7 ? 'visible' : 'hidden';
+  bottle.style.visibility = t > .15 && t < 3.1 ? 'visible' : 'hidden';
   bottle.style.transformOrigin = `${44*s}px ${22*s}px`;
   bottle.style.transform = `translate(${nozzle.x - 44*s + kick}px, ${nozzle.y - 22*s}px) rotate(${angle}deg)`;
   press.setAttribute('transform', `translate(0 ${10 * down})`);
@@ -68,11 +69,11 @@ function placePiece(p, t, start) {
   const cx = p.box.x + p.box.width / 2, cy = p.box.y + p.box.height / 2;
   const toSvg = (x, y) => ({x: (x + box.left - m.e) / m.a, y: (y + box.top - m.f) / m.d});
   const a = toSvg(nozzle.x, nozzle.y), b = toSvg(p.x * W, p.y * H);
-  const fly = out(span(t, start, start + .5)), home = smooth(span(t, 5.1, 6.8));
+  const fly = out(span(t, start, start + .35)), home = smooth(span(t, 2.9, 3.45));
   const x = mix(mix(a.x, b.x, fly), cx, home), y = mix(mix(a.y, b.y, fly), cy, home);
   const s = mix(mix(.02, p.scale, fly), 1, home);
   p.g.setAttribute('transform', `translate(${x} ${y}) scale(${s}) translate(${-cx} ${-cy})`);
-  p.g.querySelector('.outline').style.opacity = span(t, start, start + .25) * (1 - span(t, 9.1, 9.6));
+  p.g.querySelector('.outline').style.opacity = span(t, start, start + .15) * (1 - span(t, 7, 7.5));
 }
 
 // a random point on a piece's outline, in screen pixels
@@ -98,7 +99,7 @@ function spray(dt, p, flight) {
 
 function drawSpray(dt, t) {
   ctx.clearRect(0, 0, W, H);
-  const fade = 1 - span(t, 5.2, 6.6);
+  const fade = 1 - span(t, 2.7, 3.4);
   parts = parts.filter(p => (p.age += dt) < p.life && fade > 0);
   for (const p of parts) {
     const k = p.age / p.life;
@@ -123,7 +124,7 @@ function drawSpray(dt, t) {
 }
 
 let t = 0, last, done = false;
-if (matchMedia('(prefers-reduced-motion: reduce)').matches) t = 10;
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) t = 8;
 
 function frame(now) {
   const dt = Math.min(.05, (now - (last ?? now)) / 1000); last = now; t += dt;
@@ -134,17 +135,17 @@ function frame(now) {
   placePiece(word, t, PRESS[1][0]);
   [mono, word].forEach((p, i) => {
     const [a, b] = PRESS[i];
-    if (t > a && t < b) spray(dt, p, span(t, a, a + .5));
+    if (t > a && t < b) spray(dt, p, span(t, a, a + .35));
   });
   drawSpray(dt, t);
-  $('#glow').style.opacity = smooth(span(t, 1.3, 1.8)) * (1 - span(t, 5, 6.2));
+  $('#glow').style.opacity = smooth(span(t, .7, 1)) * (1 - span(t, 2.7, 3.4));
 
   // 2. satin video fades in while the logo grows into the middle
-  if (t > 5.1 && video.paused && !done) video.play().catch(() => {});
-  video.style.opacity = smooth(span(t, 5.2, 7));
+  if (t > 2.9 && video.paused && !done) video.play().catch(() => {});
+  video.style.opacity = smooth(span(t, 2.9, 3.7));
 
   // 3. C, E and the L sweep write themselves solid, then the name
-  const at = x => 5.9 + (x - 4.8) * 1.15;
+  const at = x => 3.5 + (x - 4.8) * 1.15;
   const times = [[4.8, 5.6], [5.45, 5.85], [5.75, 6.05], [5.9, 6.25], [6.15, 6.3], [6.25, 6.85], [6.75, 7]].map(r => r.map(at));
   let tip;
   pens.forEach((p, i) => {
@@ -160,13 +161,13 @@ function frame(now) {
   $('#wipeRect').setAttribute('width', 730 * smooth(span(t, at(6.8), at(7.8))));
 
   // 4. loading bar rises from the bottom, pauses a moment, then loads
-  const rise = out(span(t, 9, 9.9));
+  const rise = out(span(t, 6.6, 7.4));
   bar.style.opacity = rise;
   bar.style.transform = `translateY(${(1 - rise) * 130}px)`;
-  bar.firstElementChild.style.transform = `scaleX(${smooth(span(t, 10, 12.1))})`;
+  bar.firstElementChild.style.transform = `scaleX(${smooth(span(t, 7.5, 9.6))})`;
 
   // 5. next screen
-  if (t > 12.4 && !done) {
+  if (t > 9.9 && !done) {
     done = true;
     $('#welcome').hidden = false;
     loader.style.opacity = 0;
