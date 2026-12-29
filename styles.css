@@ -16,14 +16,19 @@ body{background:#0b0402}
 #full{opacity:0}
 #nib{fill:#fff4e2;opacity:0;filter:drop-shadow(0 0 8px #ffb870)}
 #bottle{position:absolute;left:0;top:0;height:96%;aspect-ratio:120/430;overflow:visible;filter:drop-shadow(0 16px 20px #000b) drop-shadow(0 0 16px #b5652f55);visibility:hidden}
-#sheet{--paper:#fbf5ee;--ink:#2a1206;position:absolute;left:0;right:0;bottom:0;z-index:2;color:var(--ink);font-family:Georgia,serif;transform:translateY(100%);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+#sheet{position:absolute;left:0;right:0;bottom:0;z-index:2;color:#2a1206;font-family:Georgia,serif;filter:drop-shadow(0 -8px 22px #0008);transform:translateY(110%);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
 #sheet.up{transform:none}
-.curve{display:block;width:100%;height:70px;fill:var(--paper);margin-bottom:-1px}
-#sheet .body{background:var(--paper)}
-#sheet h2{font:400 28px Georgia,serif;padding:0 28px 10px}
-#sheet p{font-size:16px;line-height:1.5;padding:0 28px 16px}
-.shaped{display:block;position:relative;margin-left:auto;width:62%;height:calc(80px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);border:0;background:none;color:var(--paper);font:18px Georgia,serif;cursor:pointer}
-.shaped svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--ink)}
-.shaped span{position:relative;display:block;padding-left:22%}
-.shaped:focus-visible{outline:2px solid #c7773a;outline-offset:-6px}
+.cap{position:relative;height:84px;margin-bottom:-1px}
+.cap svg{display:block;width:100%;height:100%;fill:#fff}
+#sheet h2{position:absolute;left:64%;top:18px;font:400 25px/1.1 Georgia,serif}
+#sheet .body{background:#fff;padding:14px 28px 18px}
+#sheet p{font-size:19px;line-height:1.5}
+.foot{display:flex;height:calc(84px + env(safe-area-inset-bottom,0px))}
+.size{flex:1;background:#fff;padding:32px 0 0 28px;font-size:15px}
+.cutout{position:relative;width:62%;margin-left:-1px;border:0;padding:0 0 env(safe-area-inset-bottom,0px);background:none;color:#fff;font:20px Georgia,serif;cursor:pointer;text-shadow:0 1px 8px #000}
+.cutout svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cutout .fill{fill:#fff}
+.cutout .edge{fill:none;stroke:#e8bf8c;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.cutout span{position:relative;display:block;padding-left:22%}
+.cutout:focus-visible{outline:2px solid #e8bf8c;outline-offset:-6px}
 @media (prefers-reduced-motion:reduce){#sheet{transition:none}}
