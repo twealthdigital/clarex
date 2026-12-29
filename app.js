@@ -176,3 +176,14 @@ $('.cutout').onclick = () => {
   $('#sheet').inert = true;
   setTimeout(() => video.pause(), 600);
 };
+
+// banner products: two copies of the CLAR_EX can
+['can1', 'can2'].forEach(name => {
+  const can = bottle.cloneNode(true);
+  can.querySelector('defs').remove(); // gradients are shared with the intro can
+  can.querySelector('#press').removeAttribute('id');
+  can.removeAttribute('id');
+  can.removeAttribute('style');
+  can.setAttribute('class', name);
+  $('.art').append(can);
+});
