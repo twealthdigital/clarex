@@ -37,3 +37,11 @@ body{background:#0b0402}
 #sheet.up h2,#sheet.up .size b{opacity:1;translate:0 0}
 .size b{display:inline-block}
 @media (prefers-reduced-motion:reduce){#sheet h2,.size b{transition:none}}
+#home{position:absolute;inset:0;z-index:3;background:#f8f6f4;color:#2a1206;animation:slideIn .6s cubic-bezier(.2,.8,.2,1)}
+#home header{display:flex;align-items:center;justify-content:space-between;padding:calc(20px + env(safe-area-inset-top,0px)) 24px 12px}
+#home button{display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;background:#fff;color:inherit;box-shadow:0 4px 14px #2a120614;cursor:pointer}
+#home button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#home button:focus-visible{outline:2px solid #c7773a;outline-offset:2px}
+.mark{width:52px;height:50px;fill:currentColor;fill-rule:evenodd}
+@keyframes slideIn{from{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){#home{animation:none}}

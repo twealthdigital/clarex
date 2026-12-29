@@ -169,3 +169,10 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
+
+// "Get started" opens the home screen
+$('.cutout').onclick = () => {
+  $('#home').hidden = false;
+  $('#sheet').inert = true;
+  setTimeout(() => video.pause(), 600);
+};
