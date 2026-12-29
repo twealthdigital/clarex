@@ -1,6 +1,6 @@
 const $ = s => document.querySelector(s);
 const loader = $('#loader'), bottle = $('#bottle'), press = $('#press'), logo = $('#logo'),
-  video = $('#bg'), bar = $('#bar'), canvas = $('#mist'), ctx = canvas.getContext('2d');
+  video = $('#bg'), canvas = $('#mist'), ctx = canvas.getContext('2d');
 const outlines = [...document.querySelectorAll('.outline')];
 const pens = [...document.querySelectorAll('.pen')];
 // each sprayed piece: its group, its shape, and where it lands while small (share of screen)
@@ -73,7 +73,7 @@ function placePiece(p, t, start) {
   const x = mix(mix(a.x, b.x, fly), cx, home), y = mix(mix(a.y, b.y, fly), cy, home);
   const s = mix(mix(.02, p.scale, fly), 1, home);
   p.g.setAttribute('transform', `translate(${x} ${y}) scale(${s}) translate(${-cx} ${-cy})`);
-  p.g.querySelector('.outline').style.opacity = span(t, start, start + .15) * (1 - span(t, 7, 7.5));
+  p.g.querySelector('.outline').style.opacity = span(t, start, start + .15) * (1 - span(t, 4.4, 4.7));
 }
 
 // a random point on a piece's outline, in screen pixels
@@ -124,7 +124,7 @@ function drawSpray(dt, t) {
 }
 
 let t = 0, last, done = false;
-if (matchMedia('(prefers-reduced-motion: reduce)').matches) t = 8;
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) t = 4.8;
 
 function frame(now) {
   const dt = Math.min(.05, (now - (last ?? now)) / 1000); last = now; t += dt;
@@ -145,7 +145,7 @@ function frame(now) {
   video.style.opacity = smooth(span(t, 2.9, 3.7));
 
   // 3. C, E and the L sweep write themselves solid, then the name
-  const at = x => 3.5 + (x - 4.8) * 1.15;
+  const at = x => 3.3 + (x - 4.8) * .45;
   const times = [[4.8, 5.6], [5.45, 5.85], [5.75, 6.05], [5.9, 6.25], [6.15, 6.3], [6.25, 6.85], [6.75, 7]].map(r => r.map(at));
   let tip;
   pens.forEach((p, i) => {
@@ -160,14 +160,8 @@ function frame(now) {
   $('#full').style.opacity = span(t, at(6.9), at(7.2));
   $('#wipeRect').setAttribute('width', 730 * smooth(span(t, at(6.8), at(7.8))));
 
-  // 4. loading bar rises from the bottom, pauses a moment, then loads
-  const rise = out(span(t, 6.6, 7.4));
-  bar.style.opacity = rise;
-  bar.style.transform = `translateY(${(1 - rise) * 130}px)`;
-  bar.firstElementChild.style.transform = `scaleX(${smooth(span(t, 7.5, 9.6))})`;
-
-  // 5. next screen
-  if (t > 9.9 && !done) {
+  // 4. next screen as soon as the drawing is done
+  if (t > 5 && !done) {
     done = true;
     $('#welcome').hidden = false;
     loader.style.opacity = 0;
