@@ -33,7 +33,7 @@ body{background:#0b0402}
 .cutout:focus-visible{outline:2px solid #e8bf8c;outline-offset:-6px}
 @media (prefers-reduced-motion:reduce){#sheet{transition:none}}
 #sheet{overflow:hidden}
-#sheet h2,.size{opacity:0;translate:100vw 0;transition:translate .9s cubic-bezier(.2,.8,.2,1) .7s,opacity .4s .7s}
-#sheet.up h2,#sheet.up .size{opacity:1;translate:0 0}
-.size{position:relative}
-@media (prefers-reduced-motion:reduce){#sheet h2,.size{transition:none}}
+#sheet h2,.size b{opacity:0;translate:100vw 0;transition:translate .9s cubic-bezier(.2,.8,.2,1) .7s,opacity .4s .7s}
+#sheet.up h2,#sheet.up .size b{opacity:1;translate:0 0}
+.size b{display:inline-block}
+@media (prefers-reduced-motion:reduce){#sheet h2,.size b{transition:none}}
