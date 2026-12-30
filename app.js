@@ -227,7 +227,6 @@ function renderStore() {
     names = Object.keys(items).filter(n => document.querySelector(`.card button[aria-label="Favourite ${n}"][aria-pressed="true"]`));
   }
   const list = store.querySelector('.products');
-  const before = new Map([...list.querySelectorAll('article')].map(el => [el.dataset.name, el.getBoundingClientRect()]));
   list.innerHTML = names.map(n => `<article data-name="${n}">
     <img src="${src(n)}" alt="">
     <h4>${n}</h4>
@@ -238,12 +237,13 @@ function renderStore() {
     `<figure data-name="${n}"><img src="${src(n)}" alt=""><figcaption>${n}</figcaption></figure>`).join('');
   // only one or two products: show them much bigger
   store.querySelector('.deals').classList.toggle('few', categories[category].length <= 2);
-  // cards glide to their new places; new ones rise in
-  list.querySelectorAll('article').forEach((el, i) => {
-    const old = before.get(el.dataset.name), now = el.getBoundingClientRect();
-    if (old) glide(el, [{ translate: `${old.left - now.left}px ${old.top - now.top}px` }, { translate: '0 0' }]);
-    else glide(el, [{ opacity: 0, translate: '0 24px' }, { opacity: 1, translate: '0 0' }], i * 50);
-  });
+  // every card starts from the first spot and fades in the same way
+  list.scrollLeft = 0;
+  list.querySelectorAll('article').forEach(el =>
+    glide(el, [{ opacity: 0, translate: '24px 0' }, { opacity: 1, translate: '0 0' }]));
+  // keep the chosen tab fully in view
+  const tab = tabs.find(t => t.textContent === category), nav = store.querySelector('.tabs');
+  nav.scrollTo({ left: tab.offsetLeft - 24, behavior: still.matches ? 'auto' : 'smooth' });
   glide(store.querySelector('.deals'), [{ opacity: 0, translate: '24px 0' }, { opacity: 1, translate: '0 0' }]);
 }
 

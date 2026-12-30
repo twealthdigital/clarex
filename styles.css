@@ -228,3 +228,4 @@ body{background:#0b0402}
 .shop .card p span,#store .products p span{color:#e0a85c}
 #home .card button.view,#store .products button{background:#f4efea;color:#2a1206}
 #home .card button[aria-pressed]{color:#2a1206}
+#store .tabs button{transition:color .25s}
