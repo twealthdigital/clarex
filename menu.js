@@ -112,3 +112,38 @@ drawer.querySelector('input').addEventListener('change', async e => {
   showPhoto(url);
   try { localStorage.setItem('clarex-photo', url); } catch {}
 });
+
+// bottom tab bar: a brown pill slides to the current tab
+const tabbar = $('#tabbar'), home = $('#home'), collections = home.querySelector('.collections');
+const names = ['home', 'shop', 'collections', 'orders'];
+function markTab() {
+  const show = !home.hidden && !product.classList.contains('open') && !checkout.classList.contains('open') && $('#order').hidden;
+  tabbar.classList.toggle('show', show);
+  tabbar.inert = !show || !!covered && !orders.classList.contains('open') || drawer.classList.contains('open') || cart.classList.contains('open');
+  const atEnd = home.scrollTop > 0 && home.scrollTop + home.clientHeight >= home.scrollHeight - 4;
+  const name = orders.classList.contains('open') ? 'orders' : store.classList.contains('open') ? 'shop'
+    : atEnd || home.scrollTop > 0 && collections.getBoundingClientRect().top < home.getBoundingClientRect().top + home.clientHeight * .6 ? 'collections' : 'home';
+  tabbar.style.setProperty('--at', names.indexOf(name));
+  tabbar.querySelectorAll('button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === name));
+}
+const watcher = new MutationObserver(markTab);
+[home, store, product, checkout, orders, drawer, cart, $('#order')].forEach(e => watcher.observe(e, { attributes: true, attributeFilter: ['class', 'hidden'] }));
+home.addEventListener('scroll', markTab, { passive: true });
+tabbar.addEventListener('click', e => {
+  const name = e.target.closest('[data-tab]')?.dataset.tab;
+  if (!name) return;
+  const onOrders = orders.classList.contains('open');
+  if (name === 'orders') {
+    if (!onOrders) { history.pushState({ page: 'orders' }, ''); sync(); }
+    else { history.replaceState({ page: 'orders' }, ''); sync(); }
+    return orders.scrollTo({ top: 0 });
+  }
+  if (onOrders) { history.replaceState({}, ''); sync(); }
+  if (name === 'shop') {
+    if (!store.classList.contains('open')) openStore('Perfumes');
+    return;
+  }
+  closeStore();
+  const top = name === 'home' ? 0 : home.scrollTop + collections.getBoundingClientRect().top - home.getBoundingClientRect().top - 60;
+  home.scrollTo({ top, behavior: still.matches ? 'auto' : 'smooth' });
+});
