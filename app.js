@@ -237,7 +237,6 @@ function renderStore() {
   store.querySelector('.deals').innerHTML = [...categories[category]].reverse().map(n =>
     `<figure data-name="${n}"><img src="${src(n)}" alt=""><figcaption>${n}</figcaption></figure>`).join('');
   // only one or two products: show them much bigger
-  list.classList.toggle('few', names.length <= 2);
   store.querySelector('.deals').classList.toggle('few', categories[category].length <= 2);
   // cards glide to their new places; new ones rise in
   list.querySelectorAll('article').forEach((el, i) => {
