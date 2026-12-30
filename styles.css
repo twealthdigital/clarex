@@ -283,7 +283,7 @@ body{background:#0b0402}
 #checkout li small{display:block;font-size:13px;color:#8d817b}
 #checkout .sum{display:flex;justify-content:space-between;font-size:26px;margin:16px 0 4px}
 #checkout .hint{margin:0 0 16px;font-size:14px;color:#8d817b}
-#checkout [type=submit]{width:100%;height:58px;border:0;border-radius:8px;background:#2a1206;color:#fff;font:800 17px "EB Garamond",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+#checkout [type=submit]:not(.place){width:100%;height:58px;border:0;border-radius:8px;background:#2a1206;color:#fff;font:800 17px "EB Garamond",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 /* title sits on one straight line */
 #sheet h2{left:auto;right:22px;top:24px;margin:0;white-space:nowrap;font-size:clamp(20px,6.6vw,26px)}
 /* checkout steps and logo loader */
@@ -293,17 +293,39 @@ body{background:#0b0402}
 .account b,.account span{display:block}
 .account b{font-size:22px}
 .account span{margin-top:4px;font-size:16px;opacity:.8}
-/* sideways row of delivery dates */
+/* sliding row of delivery dates */
 .days{min-width:0;margin:6px 0 0;padding:0;border:0}
 .days legend{margin-bottom:8px;font-size:15px}
-.days div{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px}
-#checkout .days label{position:relative;flex:none;margin:0;cursor:pointer}
+.strip{position:relative}
+.days .row{position:relative;display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:8px 72px 4px 2px}
+#checkout .days label{position:relative;flex:none;width:62px;margin:0;border-radius:16px;background:#f4efea;cursor:pointer}
 #checkout .days input{position:absolute;opacity:0;width:1px;height:1px;margin:0;padding:0}
-.days span{display:flex;flex-direction:column;align-items:center;width:62px;padding:10px 0;border-radius:16px;background:#f4efea;line-height:1.2;transition:background .25s,color .25s}
+.days label span{display:flex;flex-direction:column;align-items:center;padding:10px 0;border-radius:16px;line-height:1.2;transition:color .3s}
+.days label span>*{position:relative;z-index:2}
 .days small{font-size:13px;opacity:.7}
-.days b{font-size:22px}
-.days input:checked+span{background:#2a1206;color:#fff}
+.days label b{font-size:22px}
+.days input:checked+span{color:#fff;transition-delay:.15s}
 .days input:focus-visible+span{outline:2px solid #8a4b22}
+.pill{position:absolute;left:0;top:0;z-index:1;border-radius:16px;background:#2a1206;pointer-events:none;transition:translate .45s cubic-bezier(.3,.8,.25,1),opacity .2s}
+/* see-through dark tile with the filter icon, fixed over the end of the row */
+#checkout .more{position:absolute;right:0;top:8px;bottom:4px;z-index:3;display:grid;place-items:center;width:62px;padding:0;border:0;border-radius:16px;background:#2a1206a6;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#fff;cursor:pointer}
+.more svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+/* calendar slides down */
+#cal{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .45s cubic-bezier(.3,.8,.25,1),opacity .3s}
+#cal.open{grid-template-rows:1fr;opacity:1}
+#cal>div{min-height:0;overflow:hidden}
+.month{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding:10px 10px 6px;border-radius:16px 16px 0 0;background:#f4efea;font-size:18px}
+#checkout .month button{width:36px;height:36px;border:0;border-radius:50%;background:#fff;color:inherit;font:800 22px/1 Georgia,serif;cursor:pointer}
+#checkout .month button:disabled{opacity:.3;cursor:default}
+.week,.grid{display:grid;grid-template-columns:repeat(7,1fr);padding:0 8px;background:#f4efea;text-align:center}
+.week{font-size:13px;color:#8d817b;padding-bottom:4px}
+.grid{position:relative;grid-auto-rows:40px;align-content:start;min-height:248px;padding-bottom:8px;border-radius:0 0 16px 16px}
+.grid button{position:relative;z-index:2;border:0;border-radius:12px;background:none;color:inherit;font:800 16px "EB Garamond",Georgia,serif;cursor:pointer;transition:color .3s}
+.grid button[aria-pressed="true"]{color:#fff}
+.grid button:disabled{opacity:.3;cursor:default}
+.grid .pill{border-radius:12px}
+#checkout .place{width:100%;height:58px;margin-top:10px;border:1.5px solid #2a1206;border-radius:8px;background:#fff;color:#2a1206;font:800 17px "EB Garamond",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.saved{margin-top:10px;font-size:15px;text-align:center}
 #wait{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#fff}
 #wait[hidden]{display:none}
 #wait svg{width:130px;overflow:visible}

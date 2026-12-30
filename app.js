@@ -505,22 +505,99 @@ function showAddress() {
 }
 form.addEventListener('input', showAddress);
 showAddress();
-// the next two weeks, starting tomorrow
+// delivery dates: a sliding row and a drop-down calendar that share one choice
+const row = checkout.querySelector('.days .row'), cal = $('#cal'), grid = cal.querySelector('.grid'),
+  more = checkout.querySelector('.more');
+let dates = [], month;
+const part = (d, options) => d.toLocaleDateString('en-GB', options);
+const chosen = () => dates.findIndex(d => d.value === form.elements.date.value);
+const pill = '<i class="pill" aria-hidden="true"></i>';
 function showDays() {
   const picked = form.elements.date?.value;
-  const part = (d, options) => d.toLocaleDateString('en-GB', options);
-  checkout.querySelector('.days div').innerHTML = Array.from({ length: 14 }, (_, i) => {
-    const d = new Date();
-    d.setDate(d.getDate() + i + 1);
-    const value = part(d, { weekday: 'short', day: 'numeric', month: 'short' });
-    return `<label><input type="radio" name="date" value="${value}"${(picked ? value === picked : !i) ? ' checked' : ''}><span><small>${part(d, { weekday: 'short' })}</small><b>${d.getDate()}</b><small>${part(d, { month: 'short' })}</small></span></label>`;
-  }).join('');
+  dates = Array.from({ length: 90 }, (_, i) => {
+    const day = new Date();
+    day.setHours(12, 0, 0, 0);
+    day.setDate(day.getDate() + i + 1);
+    return { day, value: part(day, { weekday: 'short', day: 'numeric', month: 'short' }) };
+  });
+  row.innerHTML = pill + dates.map(({ day, value }, i) =>
+    `<label><input type="radio" name="date" value="${value}"${(dates.some(d => d.value === picked) ? value === picked : !i) ? ' checked' : ''}><span><small>${part(day, { weekday: 'short' })}</small><b>${day.getDate()}</b><small>${part(day, { month: 'short' })}</small></span></label>`).join('');
+  month = dates[chosen()].day;
+  showMonth();
+  cal.classList.remove('open');
+  cal.inert = true;
+  more.setAttribute('aria-expanded', 'false');
 }
+// the brown highlight glides to whatever is chosen
+function slidePill(box, target) {
+  const p = box.querySelector('.pill');
+  p.style.opacity = target ? 1 : 0;
+  if (!target) return;
+  p.style.width = `${target.offsetWidth}px`;
+  p.style.height = `${target.offsetHeight}px`;
+  p.style.translate = `${target.offsetLeft}px ${target.offsetTop}px`;
+}
+function placeRow(smooth) {
+  const card = row.querySelector('input:checked')?.parentElement;
+  if (!card) return;
+  slidePill(row, card);
+  row.scrollTo({ left: card.offsetLeft - (row.clientWidth - card.offsetWidth) / 2, behavior: smooth && !still.matches ? 'smooth' : 'auto' });
+}
+function showMonth() {
+  const y = month.getFullYear(), m = month.getMonth();
+  const blanks = (new Date(y, m, 1).getDay() + 6) % 7, length = new Date(y, m + 1, 0).getDate();
+  cal.querySelector('.month b').textContent = part(month, { month: 'long', year: 'numeric' });
+  grid.innerHTML = pill + '<span></span>'.repeat(blanks) + Array.from({ length }, (_, i) => {
+    const at = dates.findIndex(d => d.day.getMonth() === m && d.day.getDate() === i + 1);
+    return `<button type="button" data-at="${at}"${at < 0 ? ' disabled' : ` aria-pressed="${at === chosen()}"`}>${i + 1}</button>`;
+  }).join('');
+  const index = x => x.getFullYear() * 12 + x.getMonth();
+  cal.querySelector('[data-turn="-1"]').disabled = index(month) <= index(dates[0].day);
+  cal.querySelector('[data-turn="1"]').disabled = index(month) >= index(dates.at(-1).day);
+  slidePill(grid, grid.querySelector('[aria-pressed="true"]'));
+}
+row.addEventListener('change', () => {
+  // the cards in the highlight's path lift one after another
+  const cards = [...row.querySelectorAll('label')], to = chosen();
+  const from = cards.findIndex(c => c.offsetLeft === Math.round(parseFloat(row.querySelector('.pill').style.translate)));
+  if (from >= 0 && !still.matches) cards.slice(Math.min(from, to), Math.max(from, to) + 1).forEach((c, i, path) =>
+    c.animate([{ translate: '0 0' }, { translate: '0 -7px' }, { translate: '0 0' }],
+      { duration: 340, delay: (from < to ? i : path.length - 1 - i) * Math.min(45, 360 / path.length), easing: 'ease-in-out' }));
+  placeRow(true);
+  month = dates[to].day;
+  showMonth();
+});
+grid.addEventListener('click', e => {
+  const b = e.target.closest('button[data-at]');
+  if (!b) return;
+  grid.querySelectorAll('[aria-pressed]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  slidePill(grid, b);
+  row.querySelectorAll('input')[b.dataset.at].checked = true;
+  placeRow(true);
+});
+cal.querySelector('.month').addEventListener('click', e => {
+  const turn = +e.target.dataset.turn;
+  if (!turn) return;
+  month = new Date(month.getFullYear(), month.getMonth() + turn, 1, 12);
+  showMonth();
+  if (!still.matches) grid.animate([{ opacity: 0, translate: `${turn * 40}px 0` }, { opacity: 1, translate: '0 0' }], { duration: 320, easing: 'ease-out' });
+});
+more.addEventListener('click', () => {
+  const open = cal.classList.toggle('open');
+  cal.inert = !open;
+  more.setAttribute('aria-expanded', open);
+  if (open) setTimeout(() => cal.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' }), 450);
+});
 const total = () => bagItems.reduce((n, x) => n + x.price * x.qty, 0);
 function showStep(name) {
   checkout.querySelectorAll('.step').forEach(s => s.hidden = s.dataset.step !== name);
   checkout.querySelector('h2').textContent = name === 'order' ? 'Your order' : 'Delivery';
   checkout.scrollTop = 0;
+  if (name === 'delivery') {
+    checkout.querySelector('.saved').textContent = '';
+    placeRow(false);
+    showMonth();
+  }
 }
 function openCheckout() {
   closeCart();
@@ -571,5 +648,15 @@ form.addEventListener('submit', e => {
   const lines = bagItems.map(x => `${x.qty} x ${x.name} (${x.size}): $${x.price * x.qty}`);
   const text = ['New CLAR_EX order', ...lines, `Total: $${total()}`, '',
     `Name: ${account.name}`, `Phone: ${d.phone}`, `Address: ${d.address}, ${d.city}`, `Delivery date: ${d.date}`].join('\n');
+  if (e.submitter?.value === 'place') {
+    try {
+      const orders = JSON.parse(localStorage.getItem('clarex-orders') || '[]');
+      localStorage.setItem('clarex-orders', JSON.stringify([...orders, text]));
+      checkout.querySelector('.saved').textContent = 'Order saved on this phone. Send it on WhatsApp so the shop receives it.';
+    } catch {
+      checkout.querySelector('.saved').textContent = 'Could not save the order. Please send it on WhatsApp.';
+    }
+    return;
+  }
   window.open(`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
 });

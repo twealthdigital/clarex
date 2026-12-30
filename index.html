@@ -215,10 +215,19 @@
       <label>Phone number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9+ ]{7,20}"></label>
       <label>Delivery address<input name="address" autocomplete="street-address" required pattern=".*\S.*"></label>
       <label>City<input name="city" autocomplete="address-level2" required pattern=".*\S.*"></label>
-      <fieldset class="days"><legend>Delivery date</legend><div></div></fieldset>
+      <fieldset class="days"><legend>Delivery date</legend>
+        <div class="strip"><div class="row"></div><button type="button" class="more" aria-label="Open calendar" aria-expanded="false" aria-controls="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/></svg></button></div>
+        <div id="cal" inert><div>
+          <div class="month"><button type="button" data-turn="-1" aria-label="Previous month">‹</button><b aria-live="polite"></b><button type="button" data-turn="1" aria-label="Next month">›</button></div>
+          <div class="week" aria-hidden="true"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+          <div class="grid"></div>
+        </div></div>
+      </fieldset>
       <p class="sum"><span>Total</span><b></b></p>
       <p class="hint">Delivery fee is confirmed after you send your order.</p>
       <button type="submit">Send order on WhatsApp</button>
+      <button type="submit" value="place" class="place">Place order</button>
+      <p class="saved" role="status"></p>
     </form>
   </section>
   <div id="wait" role="status" aria-label="Loading" hidden>
