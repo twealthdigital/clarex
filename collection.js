@@ -1,0 +1,73 @@
+// collection: one huge bottle, the rest glide along a curve beside it
+(() => {
+  const orbit = $('.orbit'), big = orbit.querySelector('.big'), path = orbit.querySelector('.arc path');
+  const label = orbit.querySelector('.pick b'), view = orbit.querySelector('.pick button');
+  const names = Object.keys(items), n = names.length;
+  let pos = 0, target = 0, shown = -1, last = 0, hold = 0, frameId = 0, startX = null, swiped = false;
+  const wrap = i => ((i % n) + n) % n;
+
+  const thumbs = names.map((name, i) => {
+    const b = make('button', ''), img = make('img', '');
+    b.type = 'button';
+    b.setAttribute('aria-label', name);
+    img.alt = '';
+    img.src = src(name);
+    b.append(img);
+    b.onclick = () => {
+      if (swiped) return;
+      target += wrap(i - target + n / 2) - n / 2; // the shortest way round
+      hold = 6;
+    };
+    orbit.querySelector('.thumbs').append(b);
+    return b;
+  });
+
+  function draw() {
+    const W = orbit.clientWidth, H = orbit.clientHeight;
+    if (!W) return;
+    const cx = W * .49, cy = H * .42, rx = W * .33, ry = H * .34;
+    path.setAttribute('d', `M${cx} ${cy - ry}A${rx} ${ry} 0 0 0 ${cx} ${cy + ry}`);
+    thumbs.forEach((b, i) => {
+      const d = wrap(i - pos + n / 2) - n / 2, a = d * .95, near = Math.max(0, 1 - Math.abs(d));
+      const fade = Math.min(1, Math.max(0, (1.7 - Math.abs(d)) / .5));
+      b.style.translate = `${cx - rx * Math.cos(a)}px ${cy + ry * Math.sin(a)}px`;
+      b.style.scale = .85 + .4 * near;
+      b.style.opacity = fade;
+      b.style.visibility = fade ? '' : 'hidden';
+      b.toggleAttribute('aria-current', Math.abs(d) < .5);
+    });
+    const now = wrap(Math.round(pos));
+    if (now === shown) return;
+    shown = now;
+    big.src = src(names[now]);
+    big.alt = label.textContent = names[now];
+    if (!still.matches) big.animate([{ opacity: 0, translate: '18% 0', rotate: '6deg' }, { opacity: 1, translate: '0 0', rotate: '0deg' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+  function tick(time) {
+    const dt = Math.min(.05, (time - last) / 1000 || 0);
+    last = time;
+    hold -= dt;
+    if (hold <= 0 && !still.matches) { target = Math.round(target) + 1; hold = 3; }
+    pos = still.matches ? target : pos + (target - pos) * (1 - Math.exp(-dt * 4));
+    draw();
+    frameId = requestAnimationFrame(tick);
+  }
+  // only moves while it is on screen
+  new IntersectionObserver(([entry]) => {
+    cancelAnimationFrame(frameId);
+    last = 0;
+    hold = 2;
+    if (entry.isIntersecting) frameId = requestAnimationFrame(tick);
+  }).observe(orbit);
+
+  // swipe sideways to turn it; up and down still scrolls the page
+  orbit.addEventListener('pointerdown', e => { startX = e.clientX; swiped = false; });
+  orbit.addEventListener('pointerup', e => {
+    if (startX === null || Math.abs(e.clientX - startX) < 40) return;
+    swiped = true;
+    target = Math.round(target) + (e.clientX < startX ? 1 : -1);
+    hold = 6;
+  });
+  view.onclick = () => openProduct(names[shown], big);
+  draw();
+})();
