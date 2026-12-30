@@ -177,3 +177,23 @@ $('.cutout').onclick = () => {
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('.satin').play().catch(() => {});
   setTimeout(() => video.pause(), 600);
 };
+
+// banner slideshow: brown, silver, gold
+const slides = document.querySelectorAll('.art img');
+const dots = document.querySelectorAll('.dots button');
+let slide = 0, slideTimer;
+function showSlide(next) {
+  if (next !== slide) {
+    slides.forEach(img => img.classList.remove('out'));
+    slides[slide].classList.replace('on', 'out');
+    slides[next].classList.add('on');
+    dots[slide].removeAttribute('aria-current');
+    dots[next].setAttribute('aria-current', 'true');
+    slide = next;
+  }
+  clearTimeout(slideTimer);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    slideTimer = setTimeout(() => showSlide((slide + 1) % slides.length), 3000);
+}
+dots.forEach((dot, i) => dot.addEventListener('click', () => showSlide(i)));
+showSlide(0);

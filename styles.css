@@ -57,12 +57,8 @@ body{background:#0b0402}
 #home .banner button{position:relative;z-index:1;display:flex;align-items:center;gap:12px;width:auto;height:44px;padding:0 5px 0 18px;border-radius:22px;background:#111;color:#fff;font:600 14px system-ui,sans-serif}
 .banner button i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:#111;font-style:normal}
 .art{position:absolute;right:8px;bottom:6px;width:38%;height:94%}
-.dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
-.dots i{width:7px;height:7px;border-radius:4px;background:#d8d4d0}
-.dots i:nth-child(2){width:20px;background:#bdd474}
 .banner{height:198px}
 .notch{position:absolute;left:50%;bottom:-1px;width:160px;height:26px;translate:-50% 0;fill:#f8f6f4}
-.dots{position:relative;margin-top:-16px}
 .banner{background:#2a1206;color:#fff}
 .satin{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .banner::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0402b3,#0b040233 60%,transparent)}
@@ -73,7 +69,6 @@ body{background:#0b0402}
 .banner button i{background:#111;color:#fff}
 .banner{isolation:isolate}
 .notch{z-index:2}
-.dots i:nth-child(2){background:#2a1206}
 @font-face{font-family:"EB Garamond";font-weight:800;font-display:swap;src:url(assets/eb-garamond-800.woff2) format("woff2")}
 .banner{height:250px;padding:18px}
 .banner h2{margin:0 0 14px;font:800 clamp(23px,calc(10vw - 8px),35px)/.98 "EB Garamond",Georgia,serif}
@@ -89,3 +84,11 @@ body{background:#0b0402}
 .banner{height:232px}
 .art img{top:14px}
 .art img{right:-18px;top:32px}
+.dots{display:flex;justify-content:center;gap:6px;position:relative;z-index:3;margin-top:-16px}
+#home .dots button{position:relative;min-width:0;min-height:0;margin:0;box-shadow:none;width:7px;height:7px;padding:0;border:0;border-radius:4px;background:#d8d4d0;cursor:pointer;transition:width .4s,background .4s}
+#home .dots button::after{content:"";position:absolute;inset:-10px -3px}
+#home .dots button[aria-current]{width:20px;background:#2a1206}
+.art img{opacity:0;translate:0 100%}
+.art img.on{opacity:1;translate:0 0;transition:translate .8s cubic-bezier(.22,1,.36,1),opacity .5s}
+.art img.out{translate:0 -24px;transition:translate .5s ease-in,opacity .4s}
+@media (prefers-reduced-motion:reduce){.art img.on,.art img.out{transition:none}}
