@@ -283,12 +283,19 @@
   </section>
   <div id="drawer" inert>
     <nav aria-label="Menu">
-      <label class="who"><span class="avatar"></span><input type="file" accept="image/*" aria-label="Change profile photo"><b></b><small>Tap photo to change</small></label>
-      <button type="button" data-to="home">Home</button>
-      <button type="button" data-to="shop">Shop</button>
-      <button type="button" data-to="orders">My orders <i></i></button>
-      <button type="button" data-to="bag">My bag</button>
-      <button type="button" data-to="contact">Contact us</button>
+      <label class="who">
+        <svg class="shape" viewBox="0 0 320 250" preserveAspectRatio="none" aria-hidden="true"><path class="fill" d="M0 0H320V150C270 150 256 164 232 200S186 250 132 250H0Z"/><path class="edge" d="M320 150C270 150 256 164 232 200S186 250 132 250H0"/></svg>
+        <span class="avatar"></span><input type="file" accept="image/*" aria-label="Change profile photo"><b></b><small>Tap photo to change</small>
+      </label>
+      <div class="group">
+        <button type="button" data-to="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7M6 10v10h12V10"/></svg><span>Home</span></button>
+        <button type="button" data-to="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v4H9zM8 10h8a2 2 0 0 1 2 2v9H6v-9a2 2 0 0 1 2-2ZM10 7v3M14 7v3"/></svg><span>Shop</span></button>
+      </div>
+      <div class="group">
+        <button type="button" data-to="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span>My orders</span><i></i></button>
+        <button type="button" data-to="bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8ZM9 8V7a3 3 0 0 1 6 0v1"/></svg><span>My bag</span></button>
+      </div>
+      <button type="button" class="chat" data-to="contact">Chat with us on WhatsApp</button>
     </nav>
   </div>
 </main>
