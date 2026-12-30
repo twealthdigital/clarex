@@ -101,8 +101,8 @@ body{background:#0b0402}
 .cats img{display:block;width:auto;height:48px}
 .cats span{display:flex;align-items:flex-end}
 .cats span img+img{height:38px;margin-left:-6px}
-#home .card button{position:absolute;top:8px;right:8px;width:30px;height:30px}
-#home .card button svg{width:18px;height:18px}
+#home .card button[aria-pressed]{position:absolute;top:8px;right:8px;width:30px;height:30px}
+#home .card button[aria-pressed] svg{width:18px;height:18px}
 #home .card button[aria-pressed="true"] svg{fill:currentColor}
 #store{position:absolute;inset:0;z-index:4;overflow-y:auto;background:#fff;color:#2a1206;padding-bottom:24px;font-family:"EB Garamond",Georgia,serif;font-weight:800;translate:100% 0;visibility:hidden;transition:translate .45s cubic-bezier(.3,.7,.2,1),visibility 0s .45s}
 #store.open{translate:0 0;visibility:visible;transition:translate .45s cubic-bezier(.3,.7,.2,1)}
@@ -223,3 +223,8 @@ body{background:#0b0402}
 .products p{margin:0 0 8px;font-size:14px}
 .products p span{letter-spacing:0}
 .products .empty{grid-column:1/-1;top:0!important}
+/* home cards match the shop screen cards */
+.shop .card{padding:8px 6px;border-radius:12px;background:#f4efea}
+.card p{margin:2px 0 8px;text-align:center;font:800 14px "EB Garamond",Georgia,serif}
+.card p span{color:#8a4b22}
+#home .card button.view{width:100%;height:42px;border-radius:8px;background:#2a1206;box-shadow:none;color:#fff;font:800 15px "EB Garamond",Georgia,serif;letter-spacing:.06em;text-transform:uppercase}

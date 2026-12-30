@@ -199,7 +199,7 @@ dots.forEach((dot, i) => dot.addEventListener('click', () => showSlide(i)));
 showSlide(0);
 
 // shop cards: favourite toggle
-document.querySelectorAll('.card button').forEach(b => b.addEventListener('click', () =>
+document.querySelectorAll('.card button[aria-pressed]').forEach(b => b.addEventListener('click', () =>
   b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true')));
 
 // shop screen: slides in from the right and back out the same way
@@ -351,7 +351,7 @@ store.addEventListener('click', e => {
   if (card) openProduct(card.dataset.name, card.querySelector('img'));
 });
 document.querySelectorAll('.card').forEach(card => card.addEventListener('click', e => {
-  if (!e.target.closest('button')) openProduct(card.querySelector('h4').textContent, card.querySelector('img'));
+  if (!e.target.closest('button[aria-pressed]')) openProduct(card.querySelector('h4').textContent, card.querySelector('img'));
 }));
 product.querySelector('.back').addEventListener('click', () => history.back());
 // also covers the phone's back button
