@@ -223,3 +223,8 @@ body{background:#0b0402}
 .card p{margin:2px 0 8px;text-align:center;font:800 14px "EB Garamond",Georgia,serif}
 .card p span{color:#8a4b22}
 #home .card button.view{width:100%;height:42px;border-radius:8px;background:#2a1206;box-shadow:none;color:#fff;font:800 15px "EB Garamond",Georgia,serif;letter-spacing:.06em;text-transform:uppercase}
+/* solid brown shop cards */
+.shop .card,#store .products article{background:linear-gradient(165deg,#5a2e14,#2a1206 75%);color:#fff}
+.shop .card p span,#store .products p span{color:#e0a85c}
+#home .card button.view,#store .products button{background:#f4efea;color:#2a1206}
+#home .card button[aria-pressed]{color:#2a1206}
