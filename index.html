@@ -173,7 +173,15 @@
     <div class="collections">
       <h3>Collections</h3>
       <div class="orbit">
-        <svg class="arc" aria-hidden="true"><path/></svg>
+        <svg class="arc" aria-hidden="true">
+          <defs><linearGradient id="arcFade" gradientUnits="userSpaceOnUse" x1="0" x2="0">
+            <stop offset="0" stop-color="#b98657" stop-opacity="0"/>
+            <stop offset=".5" stop-color="#b98657" stop-opacity=".5"/>
+            <stop offset="1" stop-color="#b98657" stop-opacity="0"/>
+          </linearGradient></defs>
+          <path/>
+        </svg>
+        <div class="bubbles" aria-hidden="true"></div>
         <img class="big" alt="">
         <div class="thumbs"></div>
         <div class="pick"><b aria-live="polite"></b><button type="button">View</button></div>

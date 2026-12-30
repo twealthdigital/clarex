@@ -532,3 +532,14 @@ body{background:#0b0402}
 .thumbs img{inset:2px;width:68px;height:80px;filter:drop-shadow(0 0 5px #e8bf8c80) drop-shadow(0 6px 6px #000a)}
 .pick{max-width:55%}
 .pick{max-width:none;bottom:14px;font-size:21px}
+/* collection: no brown card, big bottle half off the left edge, soft flowing band */
+.orbit{margin:0;border-radius:0;background:none;color:#2a1206}
+.arc path{stroke:url(#arcFade);stroke-width:62;stroke-linecap:round;filter:blur(7px)}
+.bubble{position:absolute;left:0;top:0;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#e8c9a8cc 35%,#a9713f99 75%,#8a4b2266);pointer-events:none}
+.orbit .big{left:-60%;right:auto;top:3%;width:120%;height:88%;filter:drop-shadow(0 22px 20px #2a120655)}
+.thumbs img{filter:drop-shadow(0 8px 7px #2a120666)}
+#home .thumbs button[aria-current]{background:radial-gradient(closest-side,#fff,#fff0)}
+.pick{left:auto;right:20px;align-items:flex-end;text-shadow:none}
+#home .pick button{background:#2a1206;color:#fbf5ee}
+.orbit{overflow:visible;overflow-x:clip}
+.arc{overflow:visible}
