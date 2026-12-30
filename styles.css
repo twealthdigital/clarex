@@ -226,3 +226,5 @@ body{background:#0b0402}
 /* brown tiles for best deals */
 .deals img{background:linear-gradient(165deg,#5a2e14,#2a1206 75%)}
 #store{overflow-x:hidden}
+#product header{align-items:center}
+#product .title{margin:0;font:800 22px "EB Garamond",Georgia,serif}
