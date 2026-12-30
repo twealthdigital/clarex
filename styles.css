@@ -111,3 +111,29 @@ body{background:#0b0402}
 #home .card button{position:absolute;top:8px;right:8px;width:30px;height:30px}
 #home .card button svg{width:18px;height:18px}
 #home .card button[aria-pressed="true"] svg{fill:currentColor}
+#store{position:absolute;inset:0;z-index:4;overflow-y:auto;background:#fff;color:#2a1206;padding-bottom:24px;font-family:"EB Garamond",Georgia,serif;font-weight:800;translate:100% 0;visibility:hidden;transition:translate .45s cubic-bezier(.3,.7,.2,1),visibility 0s .45s}
+#store.open{translate:0 0;visibility:visible;transition:translate .45s cubic-bezier(.3,.7,.2,1)}
+@media (prefers-reduced-motion:reduce){#store,#store.open{transition:none}}
+#store button{border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer}
+#store header{display:flex;justify-content:space-between;padding:calc(max(env(safe-area-inset-top,0px),54px) + 8px) 24px 8px}
+#store header button{width:36px;height:36px}
+#store header svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs{display:flex;align-items:baseline;gap:24px;overflow-x:auto;scrollbar-width:none;padding:6px 24px 18px;white-space:nowrap}
+#store .tabs button{font-size:22px;color:#8d817b}
+#store .tabs button[aria-current="true"]{font-size:34px;color:#2a1206}
+.showcase{display:flex;gap:8px;padding-left:12px}
+.rail{display:flex;flex-direction:column;justify-content:space-around;align-items:center;width:34px}
+#store .rail button{writing-mode:vertical-rl;rotate:180deg;font-size:14px;letter-spacing:.08em;text-transform:uppercase;padding:8px 6px}
+#store .rail button[aria-pressed="true"]::after{content:" •"}
+.products{flex:1;min-width:0;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-right:24px;min-height:390px}
+.products article{flex:0 0 74%;scroll-snap-align:start;display:flex;flex-direction:column;padding:16px 12px 12px;border-radius:12px;background:#f4efea;box-sizing:border-box}
+.products img{width:100%;height:250px;object-fit:contain;filter:drop-shadow(0 10px 10px #2a120640)}
+.products h4{margin:14px 0 2px;font-size:22px}
+.products p{margin:0 0 12px;font-size:16px}
+.products p span{color:#8a4b22;letter-spacing:2px}
+#store .products button{height:42px;border-radius:8px;background:#2a1206;color:#fff;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+.products .empty{align-self:center;padding:0 24px;text-align:center}
+#store h3{margin:22px 24px 12px;font-size:24px}
+.deals{display:flex;gap:10px;overflow-x:auto;padding:0 24px;scrollbar-width:none}
+.deals figure{flex:0 0 92px;margin:0;font-size:14px}
+.deals img{width:100%;height:96px;box-sizing:border-box;padding:8px;object-fit:contain;border-radius:10px;background:#f4efea}

@@ -201,3 +201,64 @@ showSlide(0);
 // shop cards: favourite toggle
 document.querySelectorAll('.card button').forEach(b => b.addEventListener('click', () =>
   b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true')));
+
+// shop screen: slides in from the right and back out the same way
+const store = $('#store');
+const tabs = [...store.querySelectorAll('.tabs button')];
+const filters = [...store.querySelectorAll('.rail button')];
+// placeholder names and ratings until the real product details are in
+const items = {
+  Chocolate: ['chocolate-gold', 4.8], Gold: ['gold-silver', 4.9],
+  Crystal: ['clear-glass-gold', 4.7], Chrome: ['chrome-gold', 4.8]
+};
+const categories = {
+  'Perfumes': ['Chocolate', 'Gold', 'Crystal', 'Chrome'],
+  'Body Sprays': ['Crystal', 'Chrome'],
+  'Gift Sets': ['Gold', 'Chocolate']
+};
+const src = name => `assets/perfumes/bottle-${items[name][0]}-band.webp`;
+let category = 'Perfumes', filter = 'Popular', opener;
+
+function renderStore() {
+  tabs.forEach(t => t.setAttribute('aria-current', t.textContent === category));
+  filters.forEach(f => f.setAttribute('aria-pressed', f.textContent === filter));
+  let names = categories[filter === 'Gifts' ? 'Gift Sets' : category];
+  if (filter === 'Favourites') {
+    names = Object.keys(items).filter(n => document.querySelector(`.card button[aria-label="Favourite ${n}"][aria-pressed="true"]`));
+  }
+  const list = store.querySelector('.products');
+  list.innerHTML = names.map(n => `<article>
+    <img src="${src(n)}" alt="">
+    <h4>${n}</h4>
+    <p>${items[n][1]} <span aria-hidden="true">★★★★★</span></p>
+    <button type="button">Quick view</button>
+  </article>`).join('') || '<p class="empty">Tap a heart on the home screen to save a favourite.</p>';
+  list.scrollLeft = 0;
+  store.querySelector('.deals').innerHTML = [...categories[category]].reverse().map(n =>
+    `<figure><img src="${src(n)}" alt=""><figcaption>${n}</figcaption></figure>`).join('');
+}
+
+function openStore(name) {
+  opener = document.activeElement;
+  category = name;
+  filter = 'Popular';
+  renderStore();
+  store.scrollTop = 0;
+  store.inert = false;
+  store.classList.add('open');
+  $('#home').inert = true;
+  history.pushState({ store: true }, '');
+}
+function closeStore() {
+  if (!store.classList.contains('open')) return;
+  store.classList.remove('open');
+  store.inert = true;
+  $('#home').inert = false;
+  opener?.focus({ preventScroll: true });
+}
+document.querySelectorAll('.cats button').forEach(b => b.addEventListener('click', () => openStore(b.textContent.trim())));
+document.querySelectorAll('.row-head button, .banner button').forEach(b => b.addEventListener('click', () => openStore('Perfumes')));
+tabs.forEach(t => t.addEventListener('click', () => { category = t.textContent; filter = 'Popular'; renderStore(); }));
+filters.forEach(f => f.addEventListener('click', () => { filter = f.textContent; renderStore(); }));
+store.querySelector('.back').addEventListener('click', () => history.back());
+addEventListener('popstate', closeStore); // also covers the phone's back button
