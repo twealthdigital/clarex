@@ -289,10 +289,21 @@ body{background:#0b0402}
 /* checkout steps and logo loader */
 #checkout [hidden]{display:none}
 #checkout .go{width:100%;height:58px;margin-top:16px;border:0;border-radius:8px;background:#2a1206;color:#fff;font:800 17px "EB Garamond",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
-.account{margin:14px 0 20px;padding:14px 16px;border-radius:12px;background:#f4efea}
-.account small,.account b,.account span{display:block}
-.account small{font-size:13px;color:#8d817b}
-.account b{font-size:20px}
+.account{margin:14px 0 20px;padding:18px;border-radius:12px;background:#2a1206;color:#fff;overflow-wrap:anywhere}
+.account b,.account span{display:block}
+.account b{font-size:22px}
+.account span{margin-top:4px;font-size:16px;opacity:.8}
+/* sideways row of delivery dates */
+.days{min-width:0;margin:6px 0 0;padding:0;border:0}
+.days legend{margin-bottom:8px;font-size:15px}
+.days div{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px}
+#checkout .days label{position:relative;flex:none;margin:0;cursor:pointer}
+#checkout .days input{position:absolute;opacity:0;width:1px;height:1px;margin:0;padding:0}
+.days span{display:flex;flex-direction:column;align-items:center;width:62px;padding:10px 0;border-radius:16px;background:#f4efea;line-height:1.2;transition:background .25s,color .25s}
+.days small{font-size:13px;opacity:.7}
+.days b{font-size:22px}
+.days input:checked+span{background:#2a1206;color:#fff}
+.days input:focus-visible+span{outline:2px solid #8a4b22}
 #wait{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#fff}
 #wait[hidden]{display:none}
 #wait svg{width:130px;overflow:visible}

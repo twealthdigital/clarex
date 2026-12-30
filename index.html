@@ -211,9 +211,11 @@
       <button type="button" class="go">Proceed to delivery</button>
     </div>
     <form class="step" data-step="delivery" hidden>
-      <div class="account"><small>Signed in as</small><b></b><span></span></div>
+      <div class="account"><b></b><span></span></div>
+      <label>Phone number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9+ ]{7,20}"></label>
       <label>Delivery address<input name="address" autocomplete="street-address" required pattern=".*\S.*"></label>
       <label>City<input name="city" autocomplete="address-level2" required pattern=".*\S.*"></label>
+      <fieldset class="days"><legend>Delivery date</legend><div></div></fieldset>
       <p class="sum"><span>Total</span><b></b></p>
       <p class="hint">Delivery fee is confirmed after you send your order.</p>
       <button type="submit">Send order on WhatsApp</button>

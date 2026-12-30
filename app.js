@@ -494,11 +494,28 @@ const SHOP_WHATSAPP = ''; // shop number with country code, digits only, e.g. 23
 const checkout = $('#checkout'), form = checkout.querySelector('form');
 let behind = [], waiting;
 // demo account until real sign up is connected
-const account = { name: 'Fortune', phone: '0800 000 0000' };
+const account = { name: 'Fortune' };
 const wait = $('#wait');
 wait.querySelector('path').setAttribute('d', $('#mono').getAttribute('d'));
 checkout.querySelector('.account b').textContent = account.name;
-checkout.querySelector('.account span').textContent = account.phone;
+// the card shows the address as it is typed
+function showAddress() {
+  checkout.querySelector('.account span').textContent =
+    [form.elements.address.value.trim(), form.elements.city.value.trim()].filter(Boolean).join(', ') || 'Add your delivery address below';
+}
+form.addEventListener('input', showAddress);
+showAddress();
+// the next two weeks, starting tomorrow
+function showDays() {
+  const picked = form.elements.date?.value;
+  const part = (d, options) => d.toLocaleDateString('en-GB', options);
+  checkout.querySelector('.days div').innerHTML = Array.from({ length: 14 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() + i + 1);
+    const value = part(d, { weekday: 'short', day: 'numeric', month: 'short' });
+    return `<label><input type="radio" name="date" value="${value}"${(picked ? value === picked : !i) ? ' checked' : ''}><span><small>${part(d, { weekday: 'short' })}</small><b>${d.getDate()}</b><small>${part(d, { month: 'short' })}</small></span></label>`;
+  }).join('');
+}
 const total = () => bagItems.reduce((n, x) => n + x.price * x.qty, 0);
 function showStep(name) {
   checkout.querySelectorAll('.step').forEach(s => s.hidden = s.dataset.step !== name);
@@ -511,6 +528,7 @@ function openCheckout() {
   checkout.querySelector('ul').innerHTML = bagItems.map(x =>
     `<li><img src="${src(x.name)}" alt=""><span>${x.name}<small>${x.size}, quantity ${x.qty}</small></span><b>$${x.price * x.qty}.00</b></li>`).join('');
   checkout.querySelectorAll('.sum b').forEach(b => b.textContent = `$${total()}.00`);
+  showDays();
   showStep('order');
   behind = [$('#home'), store, product].filter(e => !e.inert);
   behind.forEach(e => e.inert = true);
@@ -552,6 +570,6 @@ form.addEventListener('submit', e => {
   const d = Object.fromEntries(new FormData(form));
   const lines = bagItems.map(x => `${x.qty} x ${x.name} (${x.size}): $${x.price * x.qty}`);
   const text = ['New CLAR_EX order', ...lines, `Total: $${total()}`, '',
-    `Name: ${account.name}`, `Phone: ${account.phone}`, `Address: ${d.address}, ${d.city}`].join('\n');
+    `Name: ${account.name}`, `Phone: ${d.phone}`, `Address: ${d.address}, ${d.city}`, `Delivery date: ${d.date}`].join('\n');
   window.open(`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
 });
