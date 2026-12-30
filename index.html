@@ -284,7 +284,8 @@
   <div id="drawer" inert>
     <nav aria-label="Menu">
       <label class="who">
-        <svg class="shape" viewBox="0 0 320 250" preserveAspectRatio="none" aria-hidden="true"><path class="fill" d="M0 0H320V150C270 150 256 164 232 200S186 250 132 250H0Z"/><path class="edge" d="M320 150C270 150 256 164 232 200S186 250 132 250H0"/></svg>
+        <div class="film" aria-hidden="true"><video src="assets/satin.mp4" poster="assets/satin.jpg" muted loop playsinline preload="metadata"></video></div>
+        <svg class="shape" viewBox="0 0 320 262" preserveAspectRatio="none" aria-hidden="true"><clipPath id="topWave" clipPathUnits="objectBoundingBox"><path transform="scale(0.003125 0.003817)" d="M0 0H320V70C260 75 245 130 225 180S170 262 90 262H0Z"/></clipPath><path class="edge" d="M320 70C260 75 245 130 225 180S170 262 90 262H0"/></svg>
         <span class="avatar"></span><input type="file" accept="image/*" aria-label="Change profile photo"><b></b><small>Tap photo to change</small>
       </label>
       <div class="group">
@@ -295,7 +296,11 @@
         <button type="button" data-to="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span>My orders</span><i></i></button>
         <button type="button" data-to="bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8ZM9 8V7a3 3 0 0 1 6 0v1"/></svg><span>My bag</span></button>
       </div>
-      <button type="button" class="chat" data-to="contact">Chat with us on WhatsApp</button>
+      <div class="low">
+        <div class="film" aria-hidden="true"><video src="assets/satin.mp4" poster="assets/satin.jpg" muted loop playsinline preload="metadata"></video></div>
+        <svg class="shape" viewBox="0 0 320 200" preserveAspectRatio="none" aria-hidden="true"><clipPath id="lowWave" clipPathUnits="objectBoundingBox"><path transform="scale(0.003125 0.005000)" d="M320 30C262 30 245 70 222 120S150 196 40 196H0V200H320Z"/></clipPath><path class="edge" d="M320 30C262 30 245 70 222 120S150 196 40 196H0"/></svg>
+        <button type="button" class="chat" data-to="contact">Chat with us <i aria-hidden="true">↗</i></button>
+      </div>
     </nav>
   </div>
 </main>

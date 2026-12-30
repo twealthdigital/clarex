@@ -445,7 +445,7 @@ body{background:#0b0402}
 #drawer .shape{position:absolute;inset:0;width:100%;height:100%}
 #drawer .shape .fill{fill:#2a1206}
 #drawer .shape .edge{fill:none;stroke:#c7773a;stroke-width:2;vector-effect:non-scaling-stroke}
-#drawer .who>:not(svg,input){position:relative}
+#drawer .who>:not(svg,input,.film){position:relative}
 #drawer .avatar{display:grid;place-items:center;width:82px;height:82px;margin-bottom:12px;border:2px solid #e8bf8c;outline-offset:3px;border-radius:50%;background:#4a2510 center/cover;font-size:34px}
 #drawer input{position:absolute;opacity:0;width:1px;height:1px}
 #drawer .who:focus-within .avatar{outline:2px solid #e8bf8c}
@@ -462,3 +462,17 @@ body{background:#0b0402}
 #drawer .chat{flex:none;margin:auto 16px 0;height:56px;border:0;border-radius:16px;background:#2a1206;color:#fff;font:inherit;font-size:17px;cursor:pointer}
 #drawer nav>.group:last-of-type{margin-bottom:20px}
 @media (prefers-reduced-motion:reduce){#drawer,#drawer nav,#orders{transition:none!important}}
+#drawer .who{min-height:262px}
+#drawer .film{position:absolute;inset:0;background:#2a1206}
+#drawer .who .film{clip-path:url(#topWave)}
+#drawer .low .film{clip-path:url(#lowWave)}
+#drawer .film video{width:100%;height:100%;object-fit:cover}
+#drawer .film::after{content:"";position:absolute;inset:0;background:#1a0a0266}
+#drawer .who b,#drawer .who small{text-shadow:0 1px 6px #000}
+#drawer .low{position:relative;flex:none;height:200px;margin-top:auto}
+#drawer .low .shape{position:absolute;inset:0;width:100%;height:100%}
+#drawer nav>.low{margin-top:auto}
+#drawer .low .chat{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;align-items:center;gap:12px;height:52px;margin:0;padding:0 6px 0 20px;border-radius:26px;background:#fbf5ee;color:#2a1206}
+#drawer .chat i{display:grid;place-items:center;width:40px;height:40px;min-width:0;border-radius:50%;background:#2a1206;color:#fff;font-size:18px;line-height:1}
+#drawer nav{padding-bottom:0}
+#drawer .low .chat{box-shadow:0 6px 18px #0005;border:1.5px solid #c7773a}

@@ -56,6 +56,7 @@ function sync() {
   orders.inert = !page || menu;
   drawer.classList.toggle('open', menu);
   drawer.inert = !menu;
+  drawer.querySelectorAll('video').forEach(v => menu && !still.matches ? v.play().catch(() => {}) : v.pause());
 }
 function menuPop() {
   if (!history.state?.menu && !history.state?.page && !covered) return false;
