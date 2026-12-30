@@ -197,3 +197,12 @@ function showSlide(next) {
 }
 dots.forEach((dot, i) => dot.addEventListener('click', () => showSlide(i)));
 showSlide(0);
+
+// Body Sprays category: a small copy of the CLAR_EX can
+const can = bottle.cloneNode(true);
+can.querySelector('defs').remove(); // gradients are shared with the intro can
+can.querySelector('#press').removeAttribute('id');
+can.removeAttribute('id');
+can.removeAttribute('style');
+can.setAttribute('class', 'can');
+$('.sprays').append(can);
