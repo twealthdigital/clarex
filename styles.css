@@ -184,3 +184,7 @@ body{background:#0b0402}
 @media (prefers-reduced-motion:reduce){#product,#product *{transition:none!important}}
 .hero{top:104px;width:min(48vw,204px)}
 .about{margin-top:44px}
+/* soft blur behind the status bar: home, shop and product only */
+.topfade{position:absolute;left:0;right:0;top:0;z-index:7;height:calc(max(env(safe-area-inset-top,0px),54px) + 14px);pointer-events:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);background:linear-gradient(#f8f6f4f2,#f8f6f4b3 55%,#f8f6f400);-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);opacity:0;visibility:hidden}
+#home:not([hidden])~.topfade{opacity:1;visibility:visible;transition:opacity .6s}
+#store.open~.topfade,#product.open~.topfade{background:linear-gradient(#fffffff2,#ffffffb3 55%,#fff0)}
