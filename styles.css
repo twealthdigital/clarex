@@ -556,3 +556,11 @@ body{background:#0b0402}
 .hero.wide{left:53%;right:auto;height:min(46vh,400px)}
 @media (max-height:780px){.hero,.hero.wide{width:auto;height:43vh}}
 #product .intro h2.long{font-size:clamp(30px,8.6vw,36px);line-height:1}
+/* collection: huge bottle, wide curve that runs into it at both ends */
+.orbit{height:600px}
+.arc path{stroke-width:104}
+.orbit .big{left:78%;right:auto;top:2%;width:auto;max-width:none;height:96%;transform:translateX(-50%);z-index:2}
+.orbit .pick{z-index:3}
+.orbit .big{left:80%;top:0;height:89%}
+.orbit .pick{text-shadow:0 0 6px #fff,0 0 12px #fff,0 0 18px #fff}
+.orbit{height:620px}

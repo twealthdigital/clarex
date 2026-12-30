@@ -34,25 +34,27 @@
     const W = orbit.clientWidth, H = orbit.clientHeight;
     if (!W) return;
     // a half circle that bulges to the left, running right behind the small bottles
-    const cx = W * .62, cy = H * .47, rx = W * .4, ry = H * .36;
+    const cx = W * .74, cy = H * .48, rx = W * .56, ry = H * .36;
     const point = (a, r = 0) => [cx - (rx + r) * Math.cos(a), cy + (ry + r) * Math.sin(a)];
-    path.setAttribute('d', `M${point(-1.45)}A${rx} ${ry} 0 0 0 ${point(1.45)}`);
+    path.setAttribute('d', `M${point(-1.6)}A${rx} ${ry} 0 0 0 ${point(1.6)}`);
     fadeLine.setAttribute('y1', cy - ry);
     fadeLine.setAttribute('y2', cy + ry);
     // bubbles stream along the band and melt away before either end
     const drift = still.matches ? 0 : time / 14000;
     bubbles.forEach((el, i) => {
       const t = (i / bubbles.length + drift * (1 + (i % 3) * .3)) % 1;
-      const [x, y] = point((t - .5) * 2.7, Math.sin(i * 2.4 + drift * 9) * 34);
+      const [x, y] = point((.5 - t) * 3.1, Math.sin(i * 2.4 + drift * 9) * 56);
       el.style.translate = `${x}px ${y}px`;
       el.style.opacity = Math.sin(t * Math.PI) ** 1.5;
     });
     thumbs.forEach((b, i) => {
-      const d = wrap(i - pos + n / 2) - n / 2, a = d * .95, near = Math.max(0, 1 - Math.abs(d));
-      const fade = Math.min(1, Math.max(0, (1.7 - Math.abs(d)) / .5));
+      const d = wrap(i - pos + n / 2) - n / 2, near = Math.max(0, 1 - Math.abs(d));
+      // they come out of the big bottle at the bottom and go back into it at the top
+      const a = Math.max(-1.62, Math.min(1.62, d * .74)), inside = Math.min(1, Math.max(0, (Math.abs(a) - .95) / .65));
+      const fade = Math.min(1, Math.max(0, (1.62 - Math.abs(a)) / .25));
       const [x, y] = point(a);
       b.style.translate = `${x}px ${y}px`;
-      b.style.scale = .85 + .4 * near;
+      b.style.scale = (.95 + .5 * near) * (1 - .65 * inside);
       b.style.opacity = fade;
       b.style.visibility = fade ? '' : 'hidden';
       b.toggleAttribute('aria-current', Math.abs(d) < .5);
@@ -62,7 +64,7 @@
     shown = now;
     big.src = src(names[now]);
     big.alt = label.textContent = names[now];
-    if (!still.matches) big.animate([{ opacity: 0, translate: '18% 0', rotate: '6deg' }, { opacity: 1, translate: '0 0', rotate: '0deg' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    if (!still.matches) big.animate([{ opacity: 0, translate: '-18% 24%', scale: .55 }, { opacity: 1, translate: '0 0', scale: 1 }], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)' });
   }
   function tick(time) {
     const dt = Math.min(.05, (time - last) / 1000 || 0);
