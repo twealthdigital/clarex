@@ -286,3 +286,16 @@ body{background:#0b0402}
 #checkout [type=submit]{width:100%;height:58px;border:0;border-radius:8px;background:#2a1206;color:#fff;font:800 17px "EB Garamond",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 /* title sits on one straight line */
 #sheet h2{left:auto;right:22px;top:24px;margin:0;white-space:nowrap;font-size:clamp(20px,6.6vw,26px)}
+/* checkout steps and logo loader */
+#checkout [hidden]{display:none}
+#checkout .go{width:100%;height:58px;margin-top:16px;border:0;border-radius:8px;background:#2a1206;color:#fff;font:800 17px "EB Garamond",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.account{margin:14px 0 20px;padding:14px 16px;border-radius:12px;background:#f4efea}
+.account small,.account b,.account span{display:block}
+.account small{font-size:13px;color:#8d817b}
+.account b{font-size:20px}
+#wait{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#fff}
+#wait[hidden]{display:none}
+#wait svg{width:130px;overflow:visible}
+#wait path{fill:#2a1206;fill-rule:evenodd;fill-opacity:0;stroke:#2a1206;stroke-width:4;stroke-dasharray:1;stroke-dashoffset:1;animation:waitDraw .75s ease-in-out forwards,waitFill .45s ease .7s forwards}
+@keyframes waitDraw{to{stroke-dashoffset:0}}
+@keyframes waitFill{to{fill-opacity:1}}

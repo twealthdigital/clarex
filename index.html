@@ -205,20 +205,23 @@
       <button type="button" class="back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5 7.500 12l7 7"/></svg></button>
       <h2>Checkout</h2>
     </header>
-    <form>
-      <h3>Delivery details</h3>
-      <label>Full name<input name="name" autocomplete="name" required pattern=".*\S.*"></label>
-      <label>Phone number<input name="phone" type="tel" autocomplete="tel" required pattern="[0-9+ ]{7,20}"></label>
-      <label>Address<input name="address" autocomplete="street-address" required pattern=".*\S.*"></label>
-      <label>City<input name="city" autocomplete="address-level2" required pattern=".*\S.*"></label>
-      <label>Note (optional)<textarea name="note" rows="2"></textarea></label>
-      <h3>Your order</h3>
+    <div class="step" data-step="order">
       <ul></ul>
+      <p class="sum"><span>Total</span><b></b></p>
+      <button type="button" class="go">Proceed to delivery</button>
+    </div>
+    <form class="step" data-step="delivery" hidden>
+      <div class="account"><small>Signed in as</small><b></b><span></span></div>
+      <label>Delivery address<input name="address" autocomplete="street-address" required pattern=".*\S.*"></label>
+      <label>City<input name="city" autocomplete="address-level2" required pattern=".*\S.*"></label>
       <p class="sum"><span>Total</span><b></b></p>
       <p class="hint">Delivery fee is confirmed after you send your order.</p>
       <button type="submit">Send order on WhatsApp</button>
     </form>
   </section>
+  <div id="wait" role="status" aria-label="Loading" hidden>
+    <svg viewBox="370 285 470 452" aria-hidden="true"><path pathLength="1"/></svg>
+  </div>
 </main>
 <script src="app.js"></script>
 </body>

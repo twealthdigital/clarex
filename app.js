@@ -463,7 +463,7 @@ document.querySelectorAll('.card').forEach(card => card.addEventListener('click'
 }));
 product.querySelector('.back').addEventListener('click', () => history.back());
 // also covers the phone's back button
-addEventListener('popstate', () => cart.classList.contains('open') ? closeCart() : checkout.classList.contains('open') ? closeCheckout() : product.classList.contains('open') ? closeProduct() : closeStore());
+addEventListener('popstate', () => cart.classList.contains('open') ? closeCart() : checkout.classList.contains('open') ? backFromCheckout() : product.classList.contains('open') ? closeProduct() : closeStore());
 
 // swipe the handle or title down to close the bag
 const panel = cart.querySelector('.panel');
@@ -492,18 +492,29 @@ panel.addEventListener('pointercancel', dragEnd);
 // checkout: opens from the bag and sends the order to the shop on WhatsApp
 const SHOP_WHATSAPP = ''; // shop number with country code, digits only, e.g. 2348012345678
 const checkout = $('#checkout'), form = checkout.querySelector('form');
-let behind = [];
+let behind = [], waiting;
+// demo account until real sign up is connected
+const account = { name: 'Fortune', phone: '0800 000 0000' };
+const wait = $('#wait');
+wait.querySelector('path').setAttribute('d', $('#mono').getAttribute('d'));
+checkout.querySelector('.account b').textContent = account.name;
+checkout.querySelector('.account span').textContent = account.phone;
 const total = () => bagItems.reduce((n, x) => n + x.price * x.qty, 0);
+function showStep(name) {
+  checkout.querySelectorAll('.step').forEach(s => s.hidden = s.dataset.step !== name);
+  checkout.querySelector('h2').textContent = name === 'order' ? 'Your order' : 'Delivery';
+  checkout.scrollTop = 0;
+}
 function openCheckout() {
   closeCart();
   history.replaceState({ checkout: true }, '');
   checkout.querySelector('ul').innerHTML = bagItems.map(x =>
     `<li><img src="${src(x.name)}" alt=""><span>${x.name}<small>${x.size}, quantity ${x.qty}</small></span><b>$${x.price * x.qty}.00</b></li>`).join('');
-  checkout.querySelector('.sum b').textContent = `$${total()}.00`;
+  checkout.querySelectorAll('.sum b').forEach(b => b.textContent = `$${total()}.00`);
+  showStep('order');
   behind = [$('#home'), store, product].filter(e => !e.inert);
   behind.forEach(e => e.inert = true);
   checkout.inert = false;
-  checkout.scrollTop = 0;
   checkout.classList.add('open');
 }
 function closeCheckout() {
@@ -511,13 +522,36 @@ function closeCheckout() {
   checkout.inert = true;
   behind.forEach(e => e.inert = false);
 }
+function stopWait() {
+  clearTimeout(waiting);
+  wait.hidden = true;
+}
+// back goes from delivery to the order, then out of checkout
+function backFromCheckout() {
+  stopWait();
+  if (history.state?.checkout) {
+    if (!form.hidden) return showStep('order');
+    if (checkout.dataset.loading) return delete checkout.dataset.loading;
+  }
+  closeCheckout();
+}
 checkout.querySelector('.back').addEventListener('click', () => history.back());
+checkout.querySelector('.go').addEventListener('click', () => {
+  history.pushState({ delivery: true }, '');
+  if (still.matches) return showStep('delivery');
+  checkout.dataset.loading = '1';
+  wait.hidden = false; // the logo draws its outline, then fills
+  waiting = setTimeout(() => {
+    delete checkout.dataset.loading;
+    showStep('delivery');
+    stopWait();
+  }, 1300);
+});
 form.addEventListener('submit', e => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(form));
   const lines = bagItems.map(x => `${x.qty} x ${x.name} (${x.size}): $${x.price * x.qty}`);
   const text = ['New CLAR_EX order', ...lines, `Total: $${total()}`, '',
-    `Name: ${d.name}`, `Phone: ${d.phone}`, `Address: ${d.address}, ${d.city}`, d.note && `Note: ${d.note}`]
-    .filter(x => x === '' || x).join('\n');
+    `Name: ${account.name}`, `Phone: ${account.phone}`, `Address: ${d.address}, ${d.city}`].join('\n');
   window.open(`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
 });
