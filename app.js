@@ -468,3 +468,27 @@ document.querySelectorAll('.card').forEach(card => card.addEventListener('click'
 product.querySelector('.back').addEventListener('click', () => history.back());
 // also covers the phone's back button
 addEventListener('popstate', () => cart.classList.contains('open') ? closeCart() : product.classList.contains('open') ? closeProduct() : closeStore());
+
+// swipe the handle or title down to close the bag
+const panel = cart.querySelector('.panel');
+let dragStart = null, dragged = 0;
+panel.addEventListener('pointerdown', e => {
+  if (!e.target.closest('.grab, header') || e.target.closest('button')) return;
+  dragStart = e.clientY;
+  dragged = 0;
+  panel.setPointerCapture(e.pointerId);
+  panel.style.transition = 'none';
+});
+panel.addEventListener('pointermove', e => {
+  if (dragStart === null) return;
+  dragged = Math.max(0, e.clientY - dragStart);
+  panel.style.translate = `0 ${dragged}px`;
+});
+function dragEnd(e) {
+  if (dragStart === null) return;
+  dragStart = null;
+  panel.style.transition = panel.style.translate = '';
+  if (e.type === 'pointerup' && dragged > 90) history.back();
+}
+panel.addEventListener('pointerup', dragEnd);
+panel.addEventListener('pointercancel', dragEnd);
