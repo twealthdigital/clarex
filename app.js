@@ -463,7 +463,7 @@ document.querySelectorAll('.card').forEach(card => card.addEventListener('click'
 }));
 product.querySelector('.back').addEventListener('click', () => history.back());
 // also covers the phone's back button
-addEventListener('popstate', () => orderPop() ? 0 : shown ? closeSheet() : cart.classList.contains('open') ? closeCart() : checkout.classList.contains('open') ? backFromCheckout() : product.classList.contains('open') ? closeProduct() : closeStore());
+addEventListener('popstate', () => menuPop() || orderPop() ? 0 : shown ? closeSheet() : cart.classList.contains('open') ? closeCart() : checkout.classList.contains('open') ? backFromCheckout() : product.classList.contains('open') ? closeProduct() : closeStore());
 
 // swipe the handle or title down to close the bag
 const panel = cart.querySelector('.panel');

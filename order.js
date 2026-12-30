@@ -1,13 +1,12 @@
 // after "Place order": loading sheet, confirmation box, order details and a printed receipt
 const flow = $('#order'), busy = flow.querySelector('.busy'), box = flow.querySelector('.dialog'),
-  details = $('#details'), receipt = $('#receipt'), viewer = flow.querySelector('.viewer');
+  receipt = $('#receipt'), viewer = flow.querySelector('.viewer');
 const feed = receipt.querySelector('.feed'), slip = feed.querySelector('img'), actions = receipt.querySelectorAll('.actions button');
 let order = null, loading, printed = false, skipPop = false, flat = '';
 
 const show = (el, on) => { el.classList.toggle('open', on); el.inert = !on; };
 function showStage(stage) {
   show(box, stage === 'done' && !loading);
-  show(details, stage === 'details');
   show(receipt, stage === 'receipt' || stage === 'view');
   show(viewer, stage === 'view');
 }
@@ -39,7 +38,7 @@ function endOrder() {
   clearTimeout(loading);
   loading = null;
   order = null;
-  [busy, box, details, receipt, viewer].forEach(e => show(e, false));
+  [busy, box, receipt, viewer].forEach(e => show(e, false));
   flow.hidden = true;
   closeCheckout();
 }
@@ -58,17 +57,21 @@ function orderPop() {
 }
 
 const make = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
-function fillDetails() {
-  details.querySelector('dl').replaceChildren(...[
-    ['Order number', order.id], ['Placed', order.placed],
-    ...order.items.map(x => [`${x.qty} x ${x.name} (${x.size})`, `$${x.price * x.qty}.00`]),
-    ['Total', `$${order.total}.00`], ['Name', order.name], ['Phone', order.phone],
-    ['Address', order.address], ['Delivery date', order.date]
-  ].map(([k, v]) => { const row = make('div', ''); row.append(make('dt', k), make('dd', v)); return row; }));
+function sendOrder(o) {
+  const text = ['New CLAR_EX order', `Order: ${o.id}`, ...o.items.map(x => `${x.qty} x ${x.name} (${x.size}): $${x.price * x.qty}`),
+    `Total: $${o.total}`, '', `Name: ${o.name}`, `Phone: ${o.phone}`, `Address: ${o.address}`, `Delivery date: ${o.date}`].join('\n');
+  window.open(`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+}
+function saveFile(href, id) {
+  const link = document.createElement('a');
+  link.href = href;
+  link.download = `CLAR_EX-receipt-${id}.png`;
+  link.click();
 }
 
 // the receipt is one picture, used for printing, viewing and downloading
-function drawReceipt() {
+function drawReceipt(of = order) {
+  const order = of;
   const W = 640, P = 40, lines = [];
   const canvas = document.createElement('canvas'), c = canvas.getContext('2d');
   const font = (size, bold) => `${bold ? 'bold ' : ''}${size}px "Courier New", Courier, monospace`;
@@ -203,19 +206,10 @@ function print() {
 }
 
 box.querySelector('.getreceipt').addEventListener('click', () => { go('receipt'); print(); });
-box.querySelector('.vieworder').addEventListener('click', () => { fillDetails(); go('details'); });
+flow.querySelectorAll('.vieworder, .toorders').forEach(btn => btn.addEventListener('click', () => { endOrder(); openOrders(); }));
 box.querySelector('.finish').addEventListener('click', () => history.back());
-box.querySelector('.send').addEventListener('click', () => {
-  const text = ['New CLAR_EX order', `Order: ${order.id}`, ...order.items.map(x => `${x.qty} x ${x.name} (${x.size}): $${x.price * x.qty}`),
-    `Total: $${order.total}`, '', `Name: ${order.name}`, `Phone: ${order.phone}`, `Address: ${order.address}`, `Delivery date: ${order.date}`].join('\n');
-  window.open(`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-});
+box.querySelector('.send').addEventListener('click', () => sendOrder(order));
 receipt.querySelector('.view').addEventListener('click', () => go('view'));
-receipt.querySelector('.download').addEventListener('click', () => {
-  const link = document.createElement('a');
-  link.href = flat;
-  link.download = `CLAR_EX-receipt-${order.id}.png`;
-  link.click();
-});
+receipt.querySelector('.download').addEventListener('click', () => saveFile(flat, order.id));
 viewer.querySelector('button').addEventListener('click', () => history.back());
 [busy, receipt.querySelector('.printer')].forEach(e => e.querySelector('path').setAttribute('d', $('#mono').getAttribute('d')));
