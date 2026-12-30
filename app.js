@@ -49,9 +49,12 @@ function placeBottle(t) {
   // the can leans along the bottom, then lifts and tips over to aim under the logo
   // each angle points the nozzle straight at the piece it sprays
   const facing = (x, y, p) => Math.atan2((y - p.y) * H, (x - p.x) * W) * 180 / Math.PI;
-  const first = {x: .84, y: .8, a: facing(.84, .8, mono)}, second = {x: .86, y: .75, a: facing(.86, .75, word)};
-  const enter = {x: -.5, y: 1.2, a: 20}, exit = {x: 1.5, y: 1.25, a: 60}; // leaves by the bottom right
-  let from = enter, to = first, k = out(span(t, .15, .7));
+  const first = {x: .8, y: .73, a: facing(.8, .73, mono)}, second = {x: .83, y: .71, a: facing(.83, .71, word)};
+  const exit = {x: 1.9, y: 1.2, a: 66}; // leaves by the bottom right
+  // opening shot: the bottle rises from the bottom and stands tall before it tips over to spray
+  const below = {x: .4, y: 1.15, a: -4}, stand = {x: .4, y: .34, a: 6};
+  let from = below, to = stand, k = out(span(t, -1.8, -.6));
+  if (t >= -.15) { from = stand; to = first; k = smooth(span(t, -.15, .72)); }
   if (t >= 1.55) { from = first; to = second; k = smooth(span(t, 1.55, 1.75)); }
   if (t >= 2.6) { from = second; to = exit; k = Math.pow(span(t, 2.6, 3.1), 2); }
   nozzle = {x: mix(from.x, to.x, k) * W, y: mix(from.y, to.y, k) * H};
@@ -59,7 +62,7 @@ function placeBottle(t) {
   const s = parseFloat(getComputedStyle(bottle).height) / 430;
   const down = Math.max(...PRESS.map(([a, b]) => span(t, a - .08, a) - span(t, b, b + .08)));
   const kick = PRESS.some(([a, b]) => t > a && t < b) ? rnd(-1, 1) : 0;
-  bottle.style.visibility = t > .15 && t < 3.1 ? 'visible' : 'hidden';
+  bottle.style.visibility = t > -1.8 && t < 3.1 ? 'visible' : 'hidden';
   bottle.style.transformOrigin = `${44*s}px ${22*s}px`;
   bottle.style.transform = `translate(${nozzle.x - 44*s + kick}px, ${nozzle.y - 22*s}px) rotate(${angle}deg)`;
   press.setAttribute('transform', `translate(0 ${10 * down})`);
@@ -129,7 +132,7 @@ function drawSpray(dt, t) {
   }
 }
 
-let t = 0, last, done = false;
+let t = -1.8, last, done = false;
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) t = 4.8;
 
 function frame(now) {

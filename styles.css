@@ -543,3 +543,5 @@ body{background:#0b0402}
 #home .pick button{background:#2a1206;color:#fbf5ee}
 .orbit{overflow:visible;overflow-x:clip}
 .arc{overflow:visible}
+/* intro: an oversized black and gold bottle filling the bottom of the frame */
+#bottle{height:128%;filter:drop-shadow(0 26px 34px #000e) drop-shadow(0 -2px 18px #e0a85a66)}
