@@ -203,3 +203,13 @@ body{background:#0b0402}
 .products img{width:100%;height:310px;object-fit:contain;filter:drop-shadow(0 10px 10px #2a120640)}
 .products h4{margin:14px 0 2px;font-size:22px}
 .products p{margin:0 0 12px;font-size:16px}
+/* one or two products: big stacked cards and big best deals */
+.products.few{flex-direction:column;overflow:visible;padding-right:16px}
+.products.few article{flex:none}
+.products.few img{height:clamp(300px,44vh,420px)}
+.products.few h4{font-size:28px}
+.products.few p{font-size:19px}
+#store .products.few button{height:52px;font-size:17px}
+.rail{align-self:flex-start;height:440px}
+.deals.few figure{flex:1;min-width:0;font-size:19px}
+.deals.few img{height:220px;padding:10px}
