@@ -463,7 +463,7 @@ document.querySelectorAll('.card').forEach(card => card.addEventListener('click'
 }));
 product.querySelector('.back').addEventListener('click', () => history.back());
 // also covers the phone's back button
-addEventListener('popstate', () => cart.classList.contains('open') ? closeCart() : checkout.classList.contains('open') ? backFromCheckout() : product.classList.contains('open') ? closeProduct() : closeStore());
+addEventListener('popstate', () => mapView.classList.contains('open') ? closeMap() : cart.classList.contains('open') ? closeCart() : checkout.classList.contains('open') ? backFromCheckout() : product.classList.contains('open') ? closeProduct() : closeStore());
 
 // swipe the handle or title down to close the bag
 const panel = cart.querySelector('.panel');
@@ -659,4 +659,105 @@ form.addEventListener('submit', e => {
     return;
   }
   window.open(`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+});
+
+// address picker: search, or drag the map under the pin (OpenStreetMap data)
+const mapView = $('#mapview'), mapSearch = mapView.querySelector('form'), results = mapView.querySelector('.results'),
+  mapNote = mapView.querySelector('footer p'), useButton = mapView.querySelector('.use');
+const GEO = 'https://nominatim.openstreetmap.org/';
+let map, place, asked = 0, pause;
+const geo = async path => {
+  const r = await fetch(`${GEO}${path}&format=jsonv2&addressdetails=1&accept-language=en`);
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+};
+function choose(found) {
+  const a = found?.address;
+  if (!a) {
+    place = null;
+    mapNote.textContent = 'No address found here. Move the map a little.';
+  } else {
+    const city = a.city || a.town || a.village || a.county || a.state || '';
+    const street = [...new Set([found.name, [a.house_number, a.road].filter(Boolean).join(' '), a.neighbourhood || a.suburb])]
+      .filter(x => x && x !== city).join(', ');
+    place = { address: street || found.display_name.split(',')[0], city };
+    mapNote.textContent = [...new Set([place.address, city])].filter(Boolean).join(', ');
+  }
+  useButton.disabled = !place;
+}
+// look up the pin's spot once the map rests (the free service allows one request a second)
+function lookUp() {
+  const id = ++asked;
+  clearTimeout(pause);
+  place = null;
+  useButton.disabled = true;
+  mapNote.textContent = 'Finding this spot…';
+  pause = setTimeout(async () => {
+    const { lat, lng } = map.getCenter();
+    try {
+      const found = await geo(`reverse?lat=${lat}&lon=${lng}`);
+      if (id === asked) choose(found);
+    } catch {
+      if (id === asked) mapNote.textContent = 'Could not reach the map service. Check your connection.';
+    }
+  }, 1000);
+}
+mapSearch.addEventListener('submit', async e => {
+  e.preventDefault();
+  const q = mapSearch.querySelector('input').value.trim();
+  if (!q) return;
+  const id = ++asked;
+  clearTimeout(pause);
+  results.innerHTML = '<li>Searching…</li>';
+  try {
+    const list = await geo(`search?q=${encodeURIComponent(q)}&countrycodes=ng&limit=5`);
+    if (id !== asked) return;
+    results.replaceChildren(...list.map(found => {
+      const li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = found.display_name;
+      b.addEventListener('click', () => {
+        results.replaceChildren();
+        map.setView([found.lat, found.lon], 17);
+        asked++;
+        choose(found);
+      });
+      li.append(b);
+      return li;
+    }));
+    if (!list.length) results.innerHTML = '<li>Nothing found. Try a nearby street or town.</li>';
+  } catch {
+    if (id === asked) results.innerHTML = '<li>Search failed. Check your connection.</li>';
+  }
+});
+function openMap() {
+  history.pushState({ map: true }, '');
+  checkout.inert = true;
+  mapView.inert = false;
+  mapView.classList.add('open');
+  results.replaceChildren();
+  if (!map) {
+    map = L.map('map', { zoomControl: false }).setView([9.08, 8.68], 6); // Nigeria
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(map);
+    map.on('dragstart', () => { results.replaceChildren(); clearTimeout(pause); asked++; useButton.disabled = true; });
+    map.on('dragend', lookUp);
+    map.on('click', e => { results.replaceChildren(); map.setView(e.latlng, Math.max(map.getZoom(), 16)); lookUp(); });
+    mapNote.textContent = 'Search, or tap the map to drop the pin.';
+  }
+  setTimeout(() => map.invalidateSize(), 480);
+}
+function closeMap() {
+  clearTimeout(pause);
+  asked++;
+  mapView.classList.remove('open');
+  mapView.inert = true;
+  checkout.inert = false;
+}
+checkout.querySelector('.findmap').addEventListener('click', openMap);
+mapView.querySelector('.back').addEventListener('click', () => history.back());
+useButton.addEventListener('click', () => {
+  form.elements.address.value = place.address;
+  if (place.city) form.elements.city.value = place.city;
+  showAddress();
+  history.back();
 });

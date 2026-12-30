@@ -332,3 +332,26 @@ body{background:#0b0402}
 #wait path{fill:#2a1206;fill-rule:evenodd;fill-opacity:0;stroke:#2a1206;stroke-width:4;stroke-dasharray:1;stroke-dashoffset:1;animation:waitDraw .75s ease-in-out forwards,waitFill .45s ease .7s forwards}
 @keyframes waitDraw{to{stroke-dashoffset:0}}
 @keyframes waitFill{to{fill-opacity:1}}
+/* arrow inside the address field */
+#checkout label[for]{margin:0}
+.field{position:relative;margin-bottom:12px}
+#checkout .field input{padding-right:52px}
+#checkout .findmap{position:absolute;right:5px;top:50%;translate:0 -50%;margin-top:2px;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:8px;background:none;color:#2a1206;cursor:pointer}
+.findmap svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* address picker screen */
+#mapview{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;background:#fff;color:#2a1206;font-family:"EB Garamond",Georgia,serif;font-weight:800;translate:100% 0;visibility:hidden;transition:translate .45s cubic-bezier(.3,.7,.2,1),visibility 0s .45s}
+#mapview.open{translate:0 0;visibility:visible;transition:translate .45s cubic-bezier(.3,.7,.2,1)}
+#mapview header{display:flex;align-items:center;gap:8px;padding:calc(max(env(safe-area-inset-top,0px),54px) + 8px) 16px 12px}
+#mapview .back{flex:none;width:36px;height:36px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+#mapview .back svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#mapview .search{flex:1;min-width:0;margin:0;padding-right:16px}
+#mapview .results{list-style:none;margin:0;padding:0 16px;max-height:36%;overflow-y:auto;flex:none}
+.results li{padding:10px 4px;border-bottom:1px solid #eee5dd;font-size:15px}
+.results button{width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.stage{position:relative;flex:1;min-height:0;isolation:isolate}
+#map{position:absolute;inset:0;background:#f4efea}
+.marker{position:absolute;left:50%;top:50%;z-index:1000;border:7px solid #fff;border-radius:50% 50% 50% 0;background:#2a1206;box-sizing:content-box;box-shadow:0 4px 10px #0006;translate:-50% -120%;rotate:-45deg;pointer-events:none;width:16px;height:16px}
+#mapview footer{flex:none;padding:14px 24px calc(env(safe-area-inset-bottom,0px) + 18px)}
+#mapview footer p{min-height:24px;margin:0 0 10px;font-size:16px}
+#mapview .use{width:100%;height:56px;border:0;border-radius:8px;background:#2a1206;color:#fff;font:800 17px "EB Garamond",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+#mapview .use:disabled{opacity:.4;cursor:default}
