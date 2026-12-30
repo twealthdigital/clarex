@@ -687,7 +687,7 @@ document.querySelectorAll('.bsheet').forEach(sheet => {
 cal.querySelector('.done').addEventListener('click', () => history.back());
 
 // address picker: search, or tap the map to drop the pin (OpenStreetMap data)
-const mapView = $('#mapview'), mapSearch = mapView.querySelector('form'), results = mapView.querySelector('.results'),
+const mapView = $('#mapview'), mapSearch = mapView.querySelector('form'),
   mapNote = mapView.querySelector('footer p'), useButton = mapView.querySelector('.use');
 let map, marker, place, asked = 0, pause;
 const getJSON = async url => {
@@ -714,13 +714,18 @@ async function reverse(lat, lng) {
   const { features } = await getJSON(`${PHOTON}reverse?lat=${lat}&lon=${lng}&lang=en`);
   return features[0] && fromPhoton(features[0]);
 }
-async function search(q) {
-  try {
-    const list = await getJSON(`${NOMINATIM}search?q=${encodeURIComponent(q)}&countrycodes=ng&limit=5&format=jsonv2&addressdetails=1&accept-language=en`);
-    if (list.length) return list.map(fromNominatim);
-  } catch {}
-  const { features } = await getJSON(`${PHOTON}api/?q=${encodeURIComponent(q)}&limit=5&lang=en&bbox=2.6,4.2,14.7,13.9`);
-  return features.map(fromPhoton);
+// typing uses Photon (the other service doesn't allow search-as-you-type); Enter asks both, best first
+async function search(q, typed) {
+  const nominatim = async () => (await getJSON(`${NOMINATIM}search?q=${encodeURIComponent(q)}&countrycodes=ng&limit=1&format=jsonv2&addressdetails=1&accept-language=en`)).map(fromNominatim)[0];
+  const photon = async () => (await getJSON(`${PHOTON}api/?q=${encodeURIComponent(q)}&limit=1&lang=en&bbox=2.6,4.2,14.7,13.9`)).features.map(fromPhoton)[0];
+  let failed;
+  for (const ask of typed ? [photon, nominatim] : [nominatim, photon]) {
+    try {
+      const found = await ask();
+      if (found) return found;
+    } catch (error) { failed = error; }
+  }
+  if (failed) throw failed;
 }
 function choose(found) {
   place = found;
@@ -738,7 +743,8 @@ function pin(lat, lng) {
 function point(lat, lng) {
   const id = ++asked;
   clearTimeout(pause);
-  results.replaceChildren();
+  clearTimeout(typing);
+  searched = '';
   pin(lat, lng);
   const spot = `Pinned location (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
   choose({ address: spot, city: '' });
@@ -751,38 +757,48 @@ function point(lat, lng) {
     else mapNote.textContent = spot;
   }, 800);
 }
-mapSearch.addEventListener('submit', async e => {
-  e.preventDefault();
-  const q = mapSearch.querySelector('input').value.trim();
-  if (!q) return;
+// finds the place and pins it: on Enter, or once the typing stops
+const searchBox = mapSearch.querySelector('input');
+let typing, searched = '';
+async function find(typed) {
+  clearTimeout(typing);
+  const q = searchBox.value.trim();
+  if (q.length < (typed ? 3 : 1) || q === searched) return;
   const id = ++asked;
   clearTimeout(pause);
-  results.innerHTML = '<li>Searching…</li>';
+  useButton.disabled = true;
+  mapNote.textContent = 'Searching…';
   try {
-    const list = await search(q);
+    const found = await search(q, typed);
     if (id !== asked) return;
-    results.replaceChildren(...list.map(found => {
-      const li = document.createElement('li'), b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = found.label;
-      b.addEventListener('click', () => {
-        asked++;
-        results.replaceChildren();
-        pin(+found.lat, +found.lon);
-        map.setView([found.lat, found.lon], 17);
-        choose(found);
-      });
-      li.append(b);
-      return li;
-    }));
-    if (!list.length) results.innerHTML = '<li>Nothing found. Try a nearby street or town.</li>';
+    searched = q;
+    if (!found) {
+      mapNote.textContent = 'Nothing found. Try a nearby street or town, or tap the map.';
+      return;
+    }
+    pin(+found.lat, +found.lon);
+    map.setView([found.lat, found.lon], 16);
+    choose(found);
   } catch {
-    if (id === asked) results.innerHTML = '<li>Search failed. Check your connection.</li>';
+    if (id === asked) mapNote.textContent = 'Search failed. Check your connection, or tap the map.';
   }
+}
+searchBox.addEventListener('input', () => {
+  clearTimeout(typing);
+  clearTimeout(pause);
+  asked++; // drop answers for the older text
+  searched = '';
+  useButton.disabled = true;
+  mapNote.textContent = 'Search, or tap the map to drop the pin.';
+  typing = setTimeout(() => find(true), 900);
+});
+mapSearch.addEventListener('submit', e => {
+  e.preventDefault();
+  searchBox.blur(); // put the keyboard away so the map and button show
+  find(false);
 });
 checkout.querySelector('.findmap').addEventListener('click', () => {
   openSheet(mapView);
-  results.replaceChildren();
   if (!map) {
     map = L.map('map', { zoomControl: false }).setView([9.08, 8.68], 6); // Nigeria
     // OpenFreeMap street map: no key needed

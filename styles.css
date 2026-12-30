@@ -348,9 +348,6 @@ body{background:#0b0402}
 #mapview .panel{height:88%;background:#fff;color:#2a1206}
 #mapview header{padding:0 16px 12px}
 #mapview .search{margin:0;padding-right:16px;border:1px solid #eee5dd}
-#mapview .results{list-style:none;margin:0;padding:0 16px;max-height:36%;overflow-y:auto;flex:none}
-.results li{padding:10px 4px;border-bottom:1px solid #eee5dd;font-size:15px}
-.results button{width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .stage{position:relative;flex:1;min-height:0;isolation:isolate}
 #map{position:absolute;inset:0;background:#f4efea}
 .marker i{display:block;width:30px;height:30px;margin:5px 2px;border:9px solid #2a1206;border-radius:50% 50% 50% 0;background:#fff;box-shadow:0 4px 10px #0006;rotate:-45deg}
