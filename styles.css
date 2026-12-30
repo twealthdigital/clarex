@@ -88,3 +88,4 @@ body{background:#0b0402}
 .art img{top:18px;right:2px;width:min(calc(26vw + 38px),150px)}
 .banner{height:232px}
 .art img{top:14px}
+.art img{right:-18px;top:32px}
