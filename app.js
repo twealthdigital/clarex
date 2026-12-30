@@ -227,15 +227,22 @@ function renderStore() {
     names = Object.keys(items).filter(n => document.querySelector(`.card button[aria-label="Favourite ${n}"][aria-pressed="true"]`));
   }
   const list = store.querySelector('.products');
-  list.innerHTML = names.map(n => `<article>
+  const before = new Map([...list.querySelectorAll('article')].map(el => [el.dataset.name, el.getBoundingClientRect()]));
+  list.innerHTML = names.map(n => `<article data-name="${n}">
     <img src="${src(n)}" alt="">
     <h4>${n}</h4>
     <p>${items[n][1]} <span aria-hidden="true">★★★★★</span></p>
     <button type="button">Quick view</button>
   </article>`).join('') || '<p class="empty">Tap a heart on the home screen to save a favourite.</p>';
-  list.scrollLeft = 0;
   store.querySelector('.deals').innerHTML = [...categories[category]].reverse().map(n =>
-    `<figure><img src="${src(n)}" alt=""><figcaption>${n}</figcaption></figure>`).join('');
+    `<figure data-name="${n}"><img src="${src(n)}" alt=""><figcaption>${n}</figcaption></figure>`).join('');
+  // cards glide to their new places; new ones rise in
+  list.querySelectorAll('article').forEach((el, i) => {
+    const old = before.get(el.dataset.name), now = el.getBoundingClientRect();
+    if (old) glide(el, [{ translate: `${old.left - now.left}px ${old.top - now.top}px` }, { translate: '0 0' }]);
+    else glide(el, [{ opacity: 0, translate: '0 24px' }, { opacity: 1, translate: '0 0' }], i * 50);
+  });
+  glide(store.querySelector('.deals'), [{ opacity: 0, translate: '24px 0' }, { opacity: 1, translate: '0 0' }]);
 }
 
 function openStore(name) {
@@ -261,4 +268,89 @@ document.querySelectorAll('.row-head button, .banner button').forEach(b => b.add
 tabs.forEach(t => t.addEventListener('click', () => { category = t.textContent; filter = 'Popular'; renderStore(); }));
 filters.forEach(f => f.addEventListener('click', () => { filter = f.textContent; renderStore(); }));
 store.querySelector('.back').addEventListener('click', () => history.back());
-addEventListener('popstate', closeStore); // also covers the phone's back button
+
+// product screen: the tapped bottle grows from its card into place
+const product = $('#product'), hero = product.querySelector('.hero');
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const ease = 'cubic-bezier(.65,0,.25,1)';
+let source, flight;
+
+function glide(el, frames, delay = 0) {
+  if (!still.matches) el.animate(frames, { duration: 450, delay, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards' });
+}
+// where the picture itself is drawn inside an object-fit: contain box
+function drawn(img) {
+  const box = img.getBoundingClientRect(), main = $('main').getBoundingClientRect();
+  const scale = Math.min(img.offsetWidth / img.naturalWidth, img.offsetHeight / img.naturalHeight);
+  const width = img.naturalWidth * scale, height = img.naturalHeight * scale;
+  return { left: box.left - main.left + (box.width - width) / 2, top: box.top - main.top + (box.height - height) / 2, width, height };
+}
+function fly(from, to) {
+  const ghost = document.createElement('img');
+  ghost.src = hero.src;
+  ghost.className = 'ghost';
+  $('main').append(ghost);
+  const px = r => ({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+  return ghost.animate([px(from), px(to)], { duration: still.matches ? 0 : 700, easing: ease, fill: 'forwards' })
+    .finished.then(() => ghost);
+}
+async function openProduct(name, img) {
+  if (flight) return;
+  flight = true;
+  source = img;
+  hero.src = src(name);
+  await hero.decode().catch(() => {});
+  product.querySelector('h2').textContent = name;
+  product.querySelector('.rating').innerHTML = `${items[name][1]} <span aria-hidden="true">★★★★★</span>`;
+  pickSize(product.querySelector('.sizes button'));
+  product.scrollTop = 0;
+  const from = drawn(img), to = drawn(hero);
+  img.style.visibility = hero.style.visibility = 'hidden';
+  product.inert = false;
+  product.classList.add('open');
+  $('#home').inert = store.inert = true;
+  history.pushState({ product: true }, '');
+  const ghost = await fly(from, to);
+  hero.style.visibility = '';
+  ghost.remove();
+  flight = false;
+}
+async function closeProduct() {
+  flight = true;
+  product.scrollTop = 0;
+  const from = drawn(hero), to = drawn(source);
+  hero.style.visibility = 'hidden';
+  product.classList.remove('open');
+  product.inert = true;
+  const inStore = store.classList.contains('open');
+  store.inert = !inStore;
+  $('#home').inert = inStore;
+  const ghost = await fly(from, to);
+  source.style.visibility = '';
+  ghost.remove();
+  flight = false;
+}
+function pickSize(button) {
+  product.querySelectorAll('.sizes button').forEach(b => b.setAttribute('aria-pressed', b === button));
+  const price = product.querySelector('.price');
+  price.textContent = `$${button.dataset.price}.00`;
+  glide(price, [{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }]);
+}
+product.querySelectorAll('.sizes button').forEach(b => b.addEventListener('click', () => pickSize(b)));
+let bagCount = 0;
+product.querySelector('.add').addEventListener('click', () => {
+  const badge = product.querySelector('.bag i');
+  badge.textContent = ++bagCount;
+  glide(badge, [{ scale: 0 }, { scale: 1.4 }, { scale: 1 }]);
+});
+// tap a card (or Quick view) in the shop, a best deal, or a card on the home screen
+store.addEventListener('click', e => {
+  const card = e.target.closest('article, figure');
+  if (card) openProduct(card.dataset.name, card.querySelector('img'));
+});
+document.querySelectorAll('.card').forEach(card => card.addEventListener('click', e => {
+  if (!e.target.closest('button')) openProduct(card.querySelector('h4').textContent, card.querySelector('img'));
+}));
+product.querySelector('.back').addEventListener('click', () => history.back());
+// also covers the phone's back button
+addEventListener('popstate', () => product.classList.contains('open') ? closeProduct() : closeStore());

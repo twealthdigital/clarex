@@ -145,7 +145,7 @@
   </section>
   <section id="store" aria-label="Shop" inert>
     <header>
-      <button type="button" class="back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5 7.500 12l7 7"/></svg></button>
+      <button type="button" class="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5 7.500 12l7 7"/></svg> All categories</button>
       <button type="button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/></svg></button>
     </header>
     <nav class="tabs" aria-label="Categories">
@@ -163,6 +163,34 @@
     </div>
     <h3>Best deals</h3>
     <div class="deals"></div>
+  </section>
+  <section id="product" aria-label="Product" inert>
+    <header>
+      <button type="button" class="back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5 7.500 12l7 7"/></svg></button>
+      <button type="button" class="bag" aria-label="Bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8ZM9 8V7a3 3 0 0 1 6 0v1"/></svg><i></i></button>
+    </header>
+    <img class="hero" alt="">
+    <div class="intro">
+      <h2></h2>
+      <p class="rating"></p>
+      <div class="sizes">
+        <button type="button" aria-pressed="true" data-price="190">100 ML</button>
+        <button type="button" aria-pressed="false" data-price="240">150 ML</button>
+      </div>
+    </div>
+    <ul class="notes">
+      <li><img src="assets/notes/lavender.svg" alt=""><span>Top Note<b>Lavender</b></span></li>
+      <li><img src="assets/notes/myrrh.svg" alt=""><span>Heart Note<b>Myrrh</b></span></li>
+      <li><img src="assets/notes/tonka.svg" alt=""><span>Base Note<b>Tonka Bean</b></span></li>
+    </ul>
+    <div class="about">
+      <h3>About</h3>
+      <p>A rich, warm scent where soft lavender opens into deep myrrh and settles on creamy tonka bean. Smooth, bold and lasting.</p>
+    </div>
+    <footer>
+      <strong class="price"></strong>
+      <button type="button" class="add">Add to bag</button>
+    </footer>
   </section>
 </main>
 <script src="app.js"></script>
