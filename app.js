@@ -463,7 +463,7 @@ document.querySelectorAll('.card').forEach(card => card.addEventListener('click'
 }));
 product.querySelector('.back').addEventListener('click', () => history.back());
 // also covers the phone's back button
-addEventListener('popstate', () => shown ? closeSheet() : cart.classList.contains('open') ? closeCart() : checkout.classList.contains('open') ? backFromCheckout() : product.classList.contains('open') ? closeProduct() : closeStore());
+addEventListener('popstate', () => orderPop() ? 0 : shown ? closeSheet() : cart.classList.contains('open') ? closeCart() : checkout.classList.contains('open') ? backFromCheckout() : product.classList.contains('open') ? closeProduct() : closeStore());
 
 // swipe the handle or title down to close the bag
 const panel = cart.querySelector('.panel');
@@ -586,7 +586,6 @@ function showStep(name) {
   checkout.querySelector('h2').textContent = name === 'order' ? 'Your order' : 'Delivery';
   checkout.scrollTop = 0;
   if (name === 'delivery') {
-    checkout.querySelector('.saved').textContent = '';
     placeRow(false);
     showMonth();
   }
@@ -641,13 +640,7 @@ form.addEventListener('submit', e => {
   const text = ['New CLAR_EX order', ...lines, `Total: $${total()}`, '',
     `Name: ${account.name}`, `Phone: ${d.phone}`, `Address: ${d.address}, ${d.city}`, `Delivery date: ${d.date}`].join('\n');
   if (e.submitter?.value === 'place') {
-    try {
-      const orders = JSON.parse(localStorage.getItem('clarex-orders') || '[]');
-      localStorage.setItem('clarex-orders', JSON.stringify([...orders, text]));
-      checkout.querySelector('.saved').textContent = 'Order saved on this phone. Send it on WhatsApp so the shop receives it.';
-    } catch {
-      checkout.querySelector('.saved').textContent = 'Could not save the order. Please send it on WhatsApp.';
-    }
+    startOrder({ items: bagItems.map(x => ({ ...x })), total: total(), name: account.name, phone: d.phone, address: `${d.address}, ${d.city}`, date: d.date });
     return;
   }
   window.open(`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');

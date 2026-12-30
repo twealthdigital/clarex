@@ -225,7 +225,6 @@
       <p class="hint">Delivery fee is confirmed after you send your order.</p>
       <button type="submit" value="place">Place order</button>
       <button type="submit" class="alt">Order on WhatsApp</button>
-      <p class="saved" role="status"></p>
     </form>
   </section>
   <div id="wait" role="status" aria-label="Loading" hidden>
@@ -249,10 +248,40 @@
     <div class="stage"><div id="map"></div><details class="credit" open><summary aria-label="Map credits">i</summary><span>OpenFreeMap © OpenMapTiles · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span></details></div>
     <footer><p role="status"></p><button type="button" class="use" disabled>Use this address</button></footer></div>
   </section>
+  <div id="order" hidden>
+    <div class="busy" role="status" inert>
+      <div class="panel"><svg viewBox="370 285 470 452" aria-hidden="true"><path pathLength="1"/></svg><p>Placing your order…</p></div>
+    </div>
+    <div class="dialog" role="dialog" aria-labelledby="placed" inert>
+      <div class="confirm">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>
+        <h2 id="placed">Order placed</h2>
+        <p>Send it on WhatsApp so the shop receives it.</p>
+        <button type="button" class="getreceipt">Get receipt</button>
+        <button type="button" class="vieworder">View order</button>
+        <button type="button" class="send">Send on WhatsApp</button>
+        <button type="button" class="finish">Done</button>
+      </div>
+    </div>
+    <section id="details" class="bsheet" role="dialog" aria-label="Your order" inert>
+      <div class="panel"><div class="handle" aria-hidden="true"></div><h2>Your order</h2><dl></dl></div>
+    </section>
+    <section id="receipt" class="bsheet" role="dialog" aria-label="Receipt" inert>
+      <div class="panel"><div class="handle" aria-hidden="true"></div>
+        <div class="printer" aria-hidden="true"><i></i><b></b></div>
+        <div class="feed"><img alt=""></div>
+        <div class="actions"><button type="button" class="view">View</button><button type="button" class="download">Download</button></div>
+      </div>
+    </section>
+    <div class="viewer" role="dialog" aria-label="Receipt, full view" inert>
+      <button type="button" aria-label="Close">×</button><img alt="Your receipt">
+    </div>
+  </div>
 </main>
 <script src="assets/leaflet/leaflet.js"></script>
 <script src="assets/maplibre/maplibre-gl.js"></script>
 <script src="assets/maplibre/leaflet-maplibre-gl.js"></script>
 <script src="app.js"></script>
+<script src="order.js"></script>
 </body>
 </html>

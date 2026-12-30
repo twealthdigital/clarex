@@ -311,7 +311,6 @@ body{background:#0b0402}
 #checkout .more{position:absolute;right:0;top:8px;bottom:4px;z-index:3;display:grid;place-items:center;width:62px;padding:0;border:0;border-radius:16px;background:#2a1206a6;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#fff;cursor:pointer}
 .more svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
 #checkout .alt{width:100%;height:58px;margin-top:10px;border:1.5px solid #2a1206;border-radius:8px;background:#fff;color:#2a1206;font:800 17px "EB Garamond",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
-.saved{margin-top:10px;font-size:15px;text-align:center}
 #wait{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#fff}
 #wait[hidden]{display:none}
 #wait svg{width:130px;overflow:visible}
@@ -360,3 +359,51 @@ body{background:#0b0402}
 .credit summary::-webkit-details-marker{display:none}
 .credit span{position:absolute;right:26px;bottom:1px;white-space:nowrap;padding:2px 8px;border-radius:9px;background:#fffc}
 .credit a{color:inherit}
+/* placing an order */
+#order{font-family:"EB Garamond",Georgia,serif;font-weight:800;color:#2a1206}
+#order button{font:800 17px "EB Garamond",Georgia,serif;cursor:pointer}
+.busy,.dialog,.viewer{position:absolute;inset:0;z-index:11;display:flex;visibility:hidden;transition:background .4s,visibility 0s .45s,opacity .35s}
+.busy{align-items:flex-end;background:#0b040200}
+.busy.open{visibility:visible;background:#0b040280;transition:background .4s}
+.busy .panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;width:100%;height:56%;border-radius:28px 28px 0 0;background:#fff;translate:0 100%;transition:translate .45s cubic-bezier(.3,.7,.2,1)}
+.busy.open .panel{translate:0 0}
+.busy svg{width:130px;overflow:visible}
+.busy path{fill:#2a1206;fill-rule:evenodd;fill-opacity:0;stroke:#2a1206;stroke-width:4;stroke-dasharray:1;stroke-dashoffset:1}
+.busy.open path{animation:waitDraw 1.3s ease-in-out .35s forwards,waitFill .7s ease 1.55s forwards}
+.busy p{font-size:19px}
+.dialog{align-items:center;justify-content:center;padding:24px;background:#0b040280;opacity:0}
+.dialog.open,.viewer.open{visibility:visible;opacity:1;transition:opacity .35s}
+.confirm{display:flex;flex-direction:column;align-items:center;width:100%;max-width:340px;padding:28px 22px 14px;border-radius:24px;background:#fff;text-align:center;scale:.9;transition:scale .35s cubic-bezier(.3,1.4,.5,1)}
+.dialog.open .confirm{scale:1}
+.confirm>svg{width:62px;height:62px;padding:14px;border-radius:50%;background:#2a1206;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.confirm h2{margin:14px 0 4px;font-size:26px}
+.confirm p{margin-bottom:18px;font-size:15px;color:#8d817b}
+.getreceipt,.vieworder{width:100%;height:54px;margin-bottom:10px;border:1.5px solid #2a1206;border-radius:8px;text-transform:uppercase;letter-spacing:.06em}
+#order .getreceipt{background:#2a1206;color:#fff}
+.vieworder{background:#fff;color:#2a1206}
+.send,.finish{border:0;background:none;color:inherit;padding:8px}
+.send{text-decoration:underline}
+#details .panel{max-height:80%;padding:0 24px calc(env(safe-area-inset-bottom,0px) + 22px);background:#fff;overflow-y:auto}
+#details h2{font-size:24px;text-align:center}
+#details dl div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid #eee5dd}
+#details dt{color:#8d817b}
+#details dd{margin:0;text-align:right;overflow-wrap:anywhere}
+/* printer and paper */
+#receipt .panel{height:92%;max-height:92%;padding:0 18px calc(env(safe-area-inset-bottom,0px) + 16px);background:#efe7df}
+.printer{position:relative;z-index:1;flex:none;height:56px;border-radius:16px;background:linear-gradient(#4a2510,#2a1206);box-shadow:0 8px 14px #2a120640}
+.printer i{position:absolute;left:6%;right:6%;bottom:9px;height:9px;border-radius:5px;background:#0b0402}
+.printer b{position:absolute;right:18px;top:14px;width:9px;height:9px;border-radius:50%;background:#7bd88f}
+.printing .printer{animation:rattle .14s linear .45s 24 alternate}
+.printing .printer b{background:#ffb84d;animation:blink .4s steps(2,jump-none) infinite}
+.feed{flex:1;min-height:0;margin:-13px 9% 0;overflow:hidden}
+.feed.done{overflow-y:auto;scrollbar-width:none}
+.feed img{display:block;width:100%;filter:drop-shadow(0 4px 8px #2a120626)}
+.actions{display:flex;gap:10px;flex:none;padding-top:14px}
+.actions button{flex:1;height:54px;border:1.5px solid #2a1206;border-radius:8px;background:#fff;color:#2a1206;text-transform:uppercase;letter-spacing:.06em}
+#order .actions .download{background:#2a1206;color:#fff}
+#order .actions button:disabled{opacity:.4;cursor:default}
+.viewer{z-index:12;flex-direction:column;align-items:center;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 70px) 20px 30px;background:#1a0b04;opacity:0}
+.viewer img{width:100%;max-width:420px;flex:none}
+.viewer button{position:absolute;right:18px;top:calc(env(safe-area-inset-top,0px) + 18px);width:40px;height:40px;border:0;border-radius:50%;background:#fff;color:#2a1206}
+@keyframes rattle{to{translate:0 1.5px}}
+@keyframes blink{50%{opacity:.2}}
