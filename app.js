@@ -47,20 +47,25 @@ let nozzle = {x: 0, y: 0}, angle = 0;
 
 function placeBottle(t) {
   // the can leans along the bottom, then lifts and tips over to aim under the logo
-  const first = {x: .84, y: .8, a: 60}, second = {x: .86, y: .75, a: 44};
+  // each angle points the nozzle straight at the piece it sprays
+  const facing = (x, y, p) => Math.atan2((y - p.y) * H, (x - p.x) * W) * 180 / Math.PI;
+  const first = {x: .84, y: .8, a: facing(.84, .8, mono)}, second = {x: .86, y: .75, a: facing(.86, .75, word)};
   const enter = {x: -.5, y: 1.2, a: 20}, exit = {x: 1.5, y: 1.25, a: 60}; // leaves by the bottom right
   let from = enter, to = first, k = out(span(t, .15, .7));
   if (t >= 1.55) { from = first; to = second; k = smooth(span(t, 1.55, 1.75)); }
   if (t >= 2.6) { from = second; to = exit; k = Math.pow(span(t, 2.6, 3.1), 2); }
   nozzle = {x: mix(from.x, to.x, k) * W, y: mix(from.y, to.y, k) * H};
   angle = mix(from.a, to.a, k);
-  const s = bottle.clientHeight / 430;
+  const s = parseFloat(getComputedStyle(bottle).height) / 430;
   const down = Math.max(...PRESS.map(([a, b]) => span(t, a - .08, a) - span(t, b, b + .08)));
   const kick = PRESS.some(([a, b]) => t > a && t < b) ? rnd(-1, 1) : 0;
   bottle.style.visibility = t > .15 && t < 3.1 ? 'visible' : 'hidden';
   bottle.style.transformOrigin = `${44*s}px ${22*s}px`;
   bottle.style.transform = `translate(${nozzle.x - 44*s + kick}px, ${nozzle.y - 22*s}px) rotate(${angle}deg)`;
   press.setAttribute('transform', `translate(0 ${10 * down})`);
+  // the spray leaves from the hole itself, which moves down with the button
+  const r = angle * Math.PI / 180, dx = -2 * s, dy = 10 * down * s;
+  nozzle = {x: nozzle.x + kick + dx * Math.cos(r) - dy * Math.sin(r), y: nozzle.y + dx * Math.sin(r) + dy * Math.cos(r)};
 }
 
 // shoot a piece out of the nozzle, hold it small on the right, then grow it into the middle
@@ -87,8 +92,9 @@ function spray(dt, p, flight) {
   const aim = Math.atan2(p.y * H - nozzle.y, p.x * W - nozzle.x);
   const reach = Math.hypot(p.x * W - nozzle.x, p.y * H - nozzle.y);
   const add = (kind, spread, v, life, size) => {
+    const back = dt * Math.random(); // fills the gap between the hole and the first step
     const a = aim + (Math.random() + Math.random() - 1) * spread;
-    parts.push({kind, x: nozzle.x, y: nozzle.y, vx: Math.cos(a)*v, vy: Math.sin(a)*v, age: 0, life, size});
+    parts.push({kind, x: nozzle.x - Math.cos(a)*v*back, y: nozzle.y - Math.sin(a)*v*back, vx: Math.cos(a)*v, vy: Math.sin(a)*v, age: 0, life, size});
   };
   for (let i = 0; i < dt * 1600; i++) add('drop', .36, reach * rnd(2.4, 5), rnd(.35, .9), rnd(1, 3));
   for (let i = 0; i < dt * 220; i++) add('puff', .3, reach * rnd(2, 4.2), rnd(.8, 1.5), rnd(14, 30));
@@ -114,7 +120,7 @@ function drawSpray(dt, t) {
       p.vx *= drag;
       p.vy = p.vy * drag + (p.kind === 'drop' ? 60 : -6) * dt;
       p.x += p.vx * dt; p.y += p.vy * dt;
-      r *= p.kind === 'puff' ? 1 + k * 3 : 1;
+      r *= p.kind === 'puff' ? .15 + k * 3.85 : 1;
       alpha = (1 - k) * (p.kind === 'puff' ? .24 : .7);
     }
     ctx.globalCompositeOperation = p.kind === 'puff' ? 'screen' : 'lighter';
