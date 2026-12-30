@@ -414,13 +414,14 @@ body{background:#0b0402}
 #order .actions .view{background:transparent}
 
 /* side panel and orders */
-#store header .back{margin:0 auto 0 8px}
+#store header .back{margin:0}
+#store header .menu{margin:0 auto 0 8px}
 #product header{position:relative;justify-content:flex-start;gap:8px}
 #product .title{position:absolute;left:50%;translate:-50% 0;white-space:nowrap}
 #product header .bag{margin-left:auto}
-#checkout header .menu,#orders header .menu{position:absolute;left:0;bottom:8px;width:36px;height:36px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+#checkout header .menu,#orders header .menu{position:absolute;left:44px;bottom:8px;width:36px;height:36px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
 #checkout .menu svg,#orders header svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#checkout header .back,#orders header .back{left:44px}
+#checkout header .back,#orders header .back{left:0}
 #orders{position:absolute;inset:0;z-index:13;overflow-y:auto;box-sizing:border-box;padding:0 24px calc(env(safe-area-inset-bottom,0px) + 28px);background:#fff;color:#2a1206;font:800 16px "EB Garamond",Georgia,serif;translate:100% 0;visibility:hidden;transition:translate .35s,visibility 0s .35s}
 #orders.open{translate:0 0;visibility:visible;transition:translate .45s cubic-bezier(.3,.7,.2,1)}
 #orders header{position:relative;display:flex;justify-content:center;align-items:center;min-height:36px;padding:calc(max(env(safe-area-inset-top,0px),54px) + 8px) 0 8px}

@@ -98,7 +98,7 @@ function showPhoto(url) {
   avatar.style.backgroundImage = url ? `url(${url})` : '';
   avatar.textContent = url ? '' : account.name[0];
 }
-try { showPhoto(localStorage.getItem('clarex-photo')); } catch { showPhoto(); }
+try { showPhoto(localStorage.getItem('clarex-photo') || 'assets/profile.jpg'); } catch { showPhoto('assets/profile.jpg'); }
 drawer.querySelector('input').addEventListener('change', async e => {
   const file = e.target.files[0];
   if (!file) return;
