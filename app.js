@@ -463,7 +463,7 @@ document.querySelectorAll('.card').forEach(card => card.addEventListener('click'
 }));
 product.querySelector('.back').addEventListener('click', () => history.back());
 // also covers the phone's back button
-addEventListener('popstate', () => mapView.classList.contains('open') ? closeMap() : cart.classList.contains('open') ? closeCart() : checkout.classList.contains('open') ? backFromCheckout() : product.classList.contains('open') ? closeProduct() : closeStore());
+addEventListener('popstate', () => shown ? closeSheet() : cart.classList.contains('open') ? closeCart() : checkout.classList.contains('open') ? backFromCheckout() : product.classList.contains('open') ? closeProduct() : closeStore());
 
 // swipe the handle or title down to close the bag
 const panel = cart.querySelector('.panel');
@@ -524,9 +524,6 @@ function showDays() {
     `<label><input type="radio" name="date" value="${value}"${(dates.some(d => d.value === picked) ? value === picked : !i) ? ' checked' : ''}><span><small>${part(day, { weekday: 'short' })}</small><b>${day.getDate()}</b><small>${part(day, { month: 'short' })}</small></span></label>`).join('');
   month = dates[chosen()].day;
   showMonth();
-  cal.classList.remove('open');
-  cal.inert = true;
-  more.setAttribute('aria-expanded', 'false');
 }
 // the brown highlight glides to whatever is chosen
 function slidePill(box, target) {
@@ -582,12 +579,7 @@ cal.querySelector('.month').addEventListener('click', e => {
   showMonth();
   if (!still.matches) grid.animate([{ opacity: 0, translate: `${turn * 40}px 0` }, { opacity: 1, translate: '0 0' }], { duration: 320, easing: 'ease-out' });
 });
-more.addEventListener('click', () => {
-  const open = cal.classList.toggle('open');
-  cal.inert = !open;
-  more.setAttribute('aria-expanded', open);
-  if (open) setTimeout(() => cal.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' }), 450);
-});
+more.addEventListener('click', () => openSheet(cal));
 const total = () => bagItems.reduce((n, x) => n + x.price * x.qty, 0);
 function showStep(name) {
   checkout.querySelectorAll('.step').forEach(s => s.hidden = s.dataset.step !== name);
@@ -661,46 +653,103 @@ form.addEventListener('submit', e => {
   window.open(`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
 });
 
-// address picker: search, or drag the map under the pin (OpenStreetMap data)
+// bottom sheets: close with the backdrop, a swipe down on the handle, or the phone's back button
+let shown = null;
+function openSheet(sheet) {
+  history.pushState({ sheet: sheet.id }, '');
+  shown = sheet;
+  checkout.inert = true;
+  sheet.inert = false;
+  sheet.classList.add('open');
+}
+function closeSheet() {
+  shown.classList.remove('open');
+  shown.inert = true;
+  shown = null;
+  checkout.inert = false;
+}
+document.querySelectorAll('.bsheet').forEach(sheet => {
+  const panel = sheet.querySelector('.panel'), handle = sheet.querySelector('.handle');
+  let from = null;
+  sheet.addEventListener('click', e => { if (e.target === sheet) history.back(); });
+  handle.addEventListener('pointerdown', e => { from = e.clientY; handle.setPointerCapture(e.pointerId); panel.style.transition = 'none'; });
+  handle.addEventListener('pointermove', e => { if (from !== null) panel.style.translate = `0 ${Math.max(0, e.clientY - from)}px`; });
+  const drop = e => {
+    if (from === null) return;
+    const far = e.clientY - from > 90;
+    from = null;
+    panel.style.transition = panel.style.translate = '';
+    if (far) history.back();
+  };
+  handle.addEventListener('pointerup', drop);
+  handle.addEventListener('pointercancel', drop);
+});
+cal.querySelector('.done').addEventListener('click', () => history.back());
+
+// address picker: search, or tap the map to drop the pin (OpenStreetMap data)
 const mapView = $('#mapview'), mapSearch = mapView.querySelector('form'), results = mapView.querySelector('.results'),
   mapNote = mapView.querySelector('footer p'), useButton = mapView.querySelector('.use');
-const GEO = 'https://nominatim.openstreetmap.org/';
-let map, place, asked = 0, pause;
-const geo = async path => {
-  const r = await fetch(`${GEO}${path}&format=jsonv2&addressdetails=1&accept-language=en`);
+let map, marker, place, asked = 0, pause;
+const getJSON = async url => {
+  const r = await fetch(url, { signal: AbortSignal.timeout?.(8000) });
   if (!r.ok) throw new Error(r.status);
   return r.json();
 };
-function choose(found) {
-  const a = found?.address;
-  if (!a) {
-    place = null;
-    mapNote.textContent = 'No address found here. Move the map a little.';
-  } else {
-    const city = a.city || a.town || a.village || a.county || a.state || '';
-    const street = [...new Set([found.name, [a.house_number, a.road].filter(Boolean).join(' '), a.neighbourhood || a.suburb])]
-      .filter(x => x && x !== city).join(', ');
-    place = { address: street || found.display_name.split(',')[0], city };
-    mapNote.textContent = [...new Set([place.address, city])].filter(Boolean).join(', ');
-  }
-  useButton.disabled = !place;
+// two free services, so one being busy doesn't stop the picker
+const tidy = a => {
+  const city = a.city || a.town || a.village || a.county || a.state || '';
+  const street = [...new Set([a.name, [a.house_number || a.housenumber, a.road || a.street].filter(Boolean).join(' '), a.neighbourhood || a.suburb || a.district || a.locality])]
+    .filter(x => x && x !== city).join(', ');
+  return { address: street || city, city };
+};
+const NOMINATIM = 'https://nominatim.openstreetmap.org/', PHOTON = 'https://photon.komoot.io/';
+const fromPhoton = f => ({ ...tidy(f.properties), lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0],
+  label: [...new Set([f.properties.name, f.properties.street, f.properties.city, f.properties.state, f.properties.country])].filter(Boolean).join(', ') });
+const fromNominatim = f => ({ ...tidy({ name: f.name, ...f.address }), lat: f.lat, lon: f.lon, label: f.display_name });
+async function reverse(lat, lng) {
+  try {
+    const f = await getJSON(`${NOMINATIM}reverse?lat=${lat}&lon=${lng}&format=jsonv2&addressdetails=1&accept-language=en`);
+    if (f.address) return fromNominatim(f);
+  } catch {}
+  const { features } = await getJSON(`${PHOTON}reverse?lat=${lat}&lon=${lng}&lang=en`);
+  return features[0] && fromPhoton(features[0]);
 }
-// look up the pin's spot once the map rests (the free service allows one request a second)
-function lookUp() {
+async function search(q) {
+  try {
+    const list = await getJSON(`${NOMINATIM}search?q=${encodeURIComponent(q)}&countrycodes=ng&limit=5&format=jsonv2&addressdetails=1&accept-language=en`);
+    if (list.length) return list.map(fromNominatim);
+  } catch {}
+  const { features } = await getJSON(`${PHOTON}api/?q=${encodeURIComponent(q)}&limit=5&lang=en&bbox=2.6,4.2,14.7,13.9`);
+  return features.map(fromPhoton);
+}
+function choose(found) {
+  place = found;
+  mapNote.textContent = [...new Set([found.address, found.city])].filter(Boolean).join(', ');
+  useButton.disabled = false;
+}
+function pin(lat, lng) {
+  if (!marker) {
+    marker = L.marker([lat, lng], { draggable: true, alt: 'Chosen location',
+      icon: L.divIcon({ className: 'marker', html: '<i></i>', iconSize: [34, 44], iconAnchor: [17, 42] }) }).addTo(map);
+    marker.on('dragend', () => { const p = marker.getLatLng(); point(p.lat, p.lng); });
+  } else marker.setLatLng([lat, lng]);
+}
+// the pin and the button work at once; the street name fills in when it arrives
+function point(lat, lng) {
   const id = ++asked;
   clearTimeout(pause);
-  place = null;
-  useButton.disabled = true;
-  mapNote.textContent = 'Finding this spot…';
+  results.replaceChildren();
+  pin(lat, lng);
+  const spot = `Pinned location (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+  choose({ address: spot, city: '' });
+  mapNote.textContent = 'Finding the street name…';
   pause = setTimeout(async () => {
-    const { lat, lng } = map.getCenter();
-    try {
-      const found = await geo(`reverse?lat=${lat}&lon=${lng}`);
-      if (id === asked) choose(found);
-    } catch {
-      if (id === asked) mapNote.textContent = 'Could not reach the map service. Check your connection.';
-    }
-  }, 1000);
+    let found;
+    try { found = await reverse(lat, lng); } catch {}
+    if (id !== asked) return;
+    if (found?.address) choose(found);
+    else mapNote.textContent = spot;
+  }, 800);
 }
 mapSearch.addEventListener('submit', async e => {
   e.preventDefault();
@@ -710,16 +759,17 @@ mapSearch.addEventListener('submit', async e => {
   clearTimeout(pause);
   results.innerHTML = '<li>Searching…</li>';
   try {
-    const list = await geo(`search?q=${encodeURIComponent(q)}&countrycodes=ng&limit=5`);
+    const list = await search(q);
     if (id !== asked) return;
     results.replaceChildren(...list.map(found => {
       const li = document.createElement('li'), b = document.createElement('button');
       b.type = 'button';
-      b.textContent = found.display_name;
+      b.textContent = found.label;
       b.addEventListener('click', () => {
-        results.replaceChildren();
-        map.setView([found.lat, found.lon], 17);
         asked++;
+        results.replaceChildren();
+        pin(+found.lat, +found.lon);
+        map.setView([found.lat, found.lon], 17);
         choose(found);
       });
       li.append(b);
@@ -730,31 +780,24 @@ mapSearch.addEventListener('submit', async e => {
     if (id === asked) results.innerHTML = '<li>Search failed. Check your connection.</li>';
   }
 });
-function openMap() {
-  history.pushState({ map: true }, '');
-  checkout.inert = true;
-  mapView.inert = false;
-  mapView.classList.add('open');
+checkout.querySelector('.findmap').addEventListener('click', () => {
+  openSheet(mapView);
   results.replaceChildren();
   if (!map) {
     map = L.map('map', { zoomControl: false }).setView([9.08, 8.68], 6); // Nigeria
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(map);
-    map.on('dragstart', () => { results.replaceChildren(); clearTimeout(pause); asked++; useButton.disabled = true; });
-    map.on('dragend', lookUp);
-    map.on('click', e => { results.replaceChildren(); map.setView(e.latlng, Math.max(map.getZoom(), 16)); lookUp(); });
-    mapNote.textContent = 'Search, or tap the map to drop the pin.';
+    // OpenFreeMap street map: no key needed
+    map.attributionControl.addAttribution('OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors');
+    try {
+      L.maplibreGL({ style: 'https://tiles.openfreemap.org/styles/liberty' }).addTo(map);
+    } catch {
+      mapNote.textContent = 'This phone cannot draw the map. Type the address instead.';
+    }
+    map.setMaxZoom(19);
+    map.on('click', e => point(e.latlng.lat, e.latlng.lng));
+    mapNote.textContent ||= 'Search, or tap the map to drop the pin.';
   }
   setTimeout(() => map.invalidateSize(), 480);
-}
-function closeMap() {
-  clearTimeout(pause);
-  asked++;
-  mapView.classList.remove('open');
-  mapView.inert = true;
-  checkout.inert = false;
-}
-checkout.querySelector('.findmap').addEventListener('click', openMap);
-mapView.querySelector('.back').addEventListener('click', () => history.back());
+});
 useButton.addEventListener('click', () => {
   form.elements.address.value = place.address;
   if (place.city) form.elements.city.value = place.city;
