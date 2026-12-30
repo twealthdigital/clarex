@@ -33,17 +33,17 @@
   function draw(time = 0) {
     const W = orbit.clientWidth, H = orbit.clientHeight;
     if (!W) return;
-    // a half circle that bulges to the right of the big bottle
-    const cx = W * .4, cy = H * .46, rx = W * .42, ry = H * .37;
-    const point = (a, r = 0) => [cx + (rx + r) * Math.cos(a), cy + (ry + r) * Math.sin(a)];
-    path.setAttribute('d', `M${point(-1.75)}A${rx} ${ry} 0 0 1 ${point(1.75)}`);
+    // a half circle that bulges to the left, running right behind the small bottles
+    const cx = W * .62, cy = H * .47, rx = W * .4, ry = H * .36;
+    const point = (a, r = 0) => [cx - (rx + r) * Math.cos(a), cy + (ry + r) * Math.sin(a)];
+    path.setAttribute('d', `M${point(-1.45)}A${rx} ${ry} 0 0 0 ${point(1.45)}`);
     fadeLine.setAttribute('y1', cy - ry);
     fadeLine.setAttribute('y2', cy + ry);
     // bubbles stream along the band and melt away before either end
     const drift = still.matches ? 0 : time / 14000;
     bubbles.forEach((el, i) => {
       const t = (i / bubbles.length + drift * (1 + (i % 3) * .3)) % 1;
-      const [x, y] = point((t - .5) * 3.2, Math.sin(i * 2.4 + drift * 9) * 30);
+      const [x, y] = point((t - .5) * 2.7, Math.sin(i * 2.4 + drift * 9) * 34);
       el.style.translate = `${x}px ${y}px`;
       el.style.opacity = Math.sin(t * Math.PI) ** 1.5;
     });
@@ -62,7 +62,7 @@
     shown = now;
     big.src = src(names[now]);
     big.alt = label.textContent = names[now];
-    if (!still.matches) big.animate([{ opacity: 0, translate: '-18% 0', rotate: '-6deg' }, { opacity: 1, translate: '0 0', rotate: '0deg' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    if (!still.matches) big.animate([{ opacity: 0, translate: '18% 0', rotate: '6deg' }, { opacity: 1, translate: '0 0', rotate: '0deg' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)' });
   }
   function tick(time) {
     const dt = Math.min(.05, (time - last) / 1000 || 0);

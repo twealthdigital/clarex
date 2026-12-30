@@ -325,9 +325,12 @@ async function openProduct(name, img) {
   hero.src = src(name);
   await hero.decode().catch(() => {});
   product.querySelector('h2').textContent = name;
+  product.querySelector('h2').classList.toggle('long', name.length > 12);
   product.querySelector('.rating').innerHTML = rating(name);
   pickSize(product.querySelector('.sizes button'));
   product.scrollTop = 0;
+  // wide bottles are sized by height so they show as large as the tall ones
+  hero.classList.toggle('wide', hero.naturalWidth / hero.naturalHeight > .65);
   const from = drawn(img), to = drawn(hero);
   img.style.visibility = hero.style.visibility = 'hidden';
   product.inert = false;

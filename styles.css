@@ -545,3 +545,14 @@ body{background:#0b0402}
 .arc{overflow:visible}
 /* intro: an oversized black and gold bottle filling the bottom of the frame */
 #bottle{height:128%;filter:drop-shadow(0 26px 34px #000e) drop-shadow(0 -2px 18px #e0a85a66)}
+/* collection: big bottle on the right with 70% showing, solid curve behind the small ones */
+.arc path{stroke-width:58;filter:blur(1px)}
+.orbit .big{left:auto;right:0;top:14%;width:auto;height:72%;transform:translateX(30%)}
+.pick{left:20px;right:auto;align-items:flex-start}
+.hero.wide{left:51%;right:auto;top:118px;width:auto;height:min(47vh,410px);max-width:none}
+@media (max-height:780px){.hero.wide{width:auto;height:44vh}}
+/* every bottle is sized by height so none runs into the About text */
+.hero{top:112px;right:-30px;width:auto;height:min(47vh,400px)}
+.hero.wide{left:53%;right:auto;height:min(46vh,400px)}
+@media (max-height:780px){.hero,.hero.wide{width:auto;height:43vh}}
+#product .intro h2.long{font-size:clamp(30px,8.6vw,36px);line-height:1}
