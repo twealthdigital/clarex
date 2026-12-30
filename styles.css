@@ -496,3 +496,6 @@ body{background:#0b0402}
 .collections h3{margin:0 0 12px;font:800 22px "EB Garamond",Georgia,serif}
 .collections p{display:grid;place-items:center;min-height:160px;margin:0;border:1.5px dashed #c9b6a8;border-radius:20px;color:#8d817b;font:800 16px "EB Garamond",Georgia,serif}
 @media (prefers-reduced-motion:reduce){#tabbar.show{animation:none}#tabbar .slider{transition:none}}
+.pager{position:absolute;right:0;bottom:8px;display:flex;gap:6px;width:calc((100% - 12px)/2);justify-content:center}
+#home .pager button{width:34px;height:34px;box-shadow:0 3px 10px #2a120614;font:800 16px "EB Garamond",Georgia,serif}
+#home .pager button[aria-current]{background:#2a1206;color:#fff}

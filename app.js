@@ -215,14 +215,17 @@ const filters = [...store.querySelectorAll('.rail button')];
 // placeholder names and ratings until the real product details are in
 const items = {
   Chocolate: ['chocolate-gold', 4.8], Gold: ['gold-silver', 4.9],
-  Crystal: ['clear-glass-gold', 4.7], Chrome: ['chrome-gold', 4.8]
+  Crystal: ['clear-glass-gold', 4.7], Chrome: ['chrome-gold', 4.8],
+  // new arrivals have their own picture and no rating yet
+  Sauvage: ['', 'New', 'sauvage'], Aurum: ['', 'New', 'aurum'], Ember: ['', 'New', 'ember'], Rouge: ['', 'New', 'rouge']
 };
 const categories = {
-  'Perfumes': ['Chocolate', 'Gold', 'Crystal', 'Chrome'],
+  'Perfumes': ['Chocolate', 'Gold', 'Crystal', 'Chrome', 'Sauvage', 'Aurum', 'Ember', 'Rouge'],
   'Body Sprays': ['Crystal', 'Chrome'],
   'Gift Sets': ['Gold', 'Chocolate']
 };
-const src = name => `assets/perfumes/bottle-${items[name][0]}-band.webp`;
+const src = name => `assets/perfumes/${items[name][2] || `bottle-${items[name][0]}-band`}.webp`;
+const rating = name => typeof items[name][1] === 'number' ? `${items[name][1]} <span aria-hidden="true">★★★★★</span>` : items[name][1];
 let category = 'Perfumes', filter = 'Popular', opener;
 
 let leaving;
@@ -238,7 +241,7 @@ function renderStore() {
   list.innerHTML = names.map(n => `<article data-name="${n}">
     <img src="${src(n)}" alt="">
     <h4>${n}</h4>
-    <p>${items[n][1]} <span aria-hidden="true">★★★★★</span></p>
+    <p>${rating(n)}</p>
     <button type="button">Quick view</button>
   </article>`).join('') || '<p class="empty">Tap a heart on the home screen to save a favourite.</p>';
   store.querySelector('.deals').innerHTML = [...categories[category]].reverse().map(n =>
@@ -315,7 +318,7 @@ async function openProduct(name, img) {
   hero.src = src(name);
   await hero.decode().catch(() => {});
   product.querySelector('h2').textContent = name;
-  product.querySelector('.rating').innerHTML = `${items[name][1]} <span aria-hidden="true">★★★★★</span>`;
+  product.querySelector('.rating').innerHTML = rating(name);
   pickSize(product.querySelector('.sizes button'));
   product.scrollTop = 0;
   const from = drawn(img), to = drawn(hero);
@@ -813,4 +816,21 @@ useButton.addEventListener('click', () => {
   if (place.city) form.elements.city.value = place.city;
   showAddress();
   history.back();
+});
+
+// shop pages
+const pager = $('.pager'), shopCards = [...document.querySelectorAll('.shop .card')];
+let page = 1;
+pager.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const next = Math.min(2, Math.max(1, b.dataset.go ? +b.dataset.go : page + +b.dataset.step));
+  if (next === page) return;
+  const way = next > page ? 1 : -1;
+  page = next;
+  shopCards.forEach(card => {
+    card.hidden = +(card.dataset.page || 1) !== page;
+    if (!card.hidden && !still.matches) card.animate([{ opacity: 0, translate: `${way * 70}px 0` }, { opacity: 1, translate: '0 0' }], { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  });
+  pager.querySelectorAll('[data-go]').forEach(n => n.toggleAttribute('aria-current', +n.dataset.go === page));
 });
