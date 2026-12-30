@@ -346,10 +346,49 @@ function pickSize(button) {
 }
 product.querySelectorAll('.sizes button').forEach(b => b.addEventListener('click', () => pickSize(b)));
 let bagCount = 0;
-product.querySelector('.add').addEventListener('click', () => {
-  const badge = product.querySelector('.bag i');
+// add to bag: the bottle leaves to the right, drops from the top into the bag, then the bag dips
+let adding = false;
+product.querySelector('.add').addEventListener('click', async () => {
+  if (adding || flight) return;
+  adding = true;
+  const bag = product.querySelector('.bag'), badge = bag.querySelector('i');
+  if (!still.matches) {
+    if (product.scrollTop) {
+      product.scrollTo({ top: 0, behavior: 'smooth' });
+      await new Promise(done => setTimeout(done, 350));
+    }
+    const main = $('main').getBoundingClientRect(), from = drawn(hero), to = bag.getBoundingClientRect();
+    const ghost = document.createElement('img');
+    ghost.src = hero.src;
+    ghost.className = 'ghost';
+    Object.assign(ghost.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
+    $('main').append(ghost);
+    hero.style.visibility = 'hidden';
+    await ghost.animate([{ translate: '0 0' }, { translate: `${main.width - from.left + 30}px 0` }],
+      { duration: 420, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }).finished;
+
+    const w = 80, h = w * from.height / from.width;
+    const x = to.left - main.left + to.width / 2 - w / 2, y = to.top - main.top + to.height / 2 - h / 2;
+    ghost.getAnimations().forEach(a => a.cancel());
+    ghost.style.zIndex = 20;
+    Object.assign(ghost.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
+    await ghost.animate([
+      { translate: `0 ${-y - h}px`, scale: 1, opacity: 1 },
+      { translate: `0 ${h * .2}px`, scale: 1, opacity: 1, offset: .2 },
+      { translate: `0 ${-h * .55}px`, scale: .8, opacity: 1, offset: .5 },
+      { translate: '0 0', scale: .1, opacity: 0 }
+    ], { duration: 750, easing: 'ease-in-out', fill: 'forwards' }).finished;
+    ghost.remove();
+
+    glide(bag, [{ translate: '0 0' }, { translate: '0 9px', offset: .35 }, { translate: '0 -4px', offset: .7 }, { translate: '0 0' }]);
+    if (product.classList.contains('open')) {
+      hero.style.visibility = '';
+      glide(hero, [{ opacity: 0 }, { opacity: 1 }]);
+    }
+  }
   badge.textContent = ++bagCount;
-  glide(badge, [{ scale: 0 }, { scale: 1.4 }, { scale: 1 }]);
+  glide(badge, [{ opacity: 0, translate: '0 -10px' }, { opacity: 1, translate: '0 0' }]);
+  adding = false;
 });
 // tap a card (or Quick view) in the shop, a best deal, or a card on the home screen
 store.addEventListener('click', e => {

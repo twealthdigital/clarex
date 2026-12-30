@@ -228,3 +228,6 @@ body{background:#0b0402}
 #store{overflow-x:hidden}
 #product header{align-items:center}
 #product .title{margin:0;font:800 22px "EB Garamond",Georgia,serif}
+/* All categories title sits in the middle */
+#store header{position:relative;align-items:center}
+#store header .back span{position:absolute;left:50%;translate:-50% 0;white-space:nowrap;font-size:22px}
