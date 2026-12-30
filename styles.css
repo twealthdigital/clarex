@@ -225,3 +225,4 @@ body{background:#0b0402}
 #home .card button.view{width:100%;height:42px;border-radius:8px;background:#2a1206;box-shadow:none;color:#fff;font:800 15px "EB Garamond",Georgia,serif;letter-spacing:.06em;text-transform:uppercase}
 /* brown tiles for best deals */
 .deals img{background:linear-gradient(165deg,#5a2e14,#2a1206 75%)}
+#store{overflow-x:hidden}

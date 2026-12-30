@@ -219,6 +219,7 @@ const categories = {
 const src = name => `assets/perfumes/bottle-${items[name][0]}-band.webp`;
 let category = 'Perfumes', filter = 'Popular', opener;
 
+let leaving;
 function renderStore() {
   tabs.forEach(t => t.setAttribute('aria-current', t.textContent === category));
   filters.forEach(f => f.setAttribute('aria-pressed', f.textContent === filter));
@@ -227,7 +228,7 @@ function renderStore() {
     names = Object.keys(items).filter(n => document.querySelector(`.card button[aria-label="Favourite ${n}"][aria-pressed="true"]`));
   }
   const list = store.querySelector('.products');
-  const before = new Map([...list.querySelectorAll('article')].map(el => [el.dataset.name, el.getBoundingClientRect()]));
+  const swap = () => {
   list.innerHTML = names.map(n => `<article data-name="${n}">
     <img src="${src(n)}" alt="">
     <h4>${n}</h4>
@@ -238,14 +239,18 @@ function renderStore() {
     `<figure data-name="${n}"><img src="${src(n)}" alt=""><figcaption>${n}</figcaption></figure>`).join('');
   // only one or two products: show them much bigger
   store.querySelector('.deals').classList.toggle('few', categories[category].length <= 2);
-  // shared cards slide to their new places; new ones slide in from the right
   list.scrollLeft = 0;
-  list.querySelectorAll('article').forEach((el, i) => {
-    const old = before.get(el.dataset.name), now = el.getBoundingClientRect();
-    if (old) glide(el, [{ translate: `${old.left - now.left}px ${old.top - now.top}px` }, { translate: '0 0' }]);
-    else glide(el, [{ opacity: 0, translate: '60px 0' }, { opacity: 1, translate: '0 0' }], i * 50);
-  });
-  glide(store.querySelector('.deals'), [{ opacity: 0, translate: '24px 0' }, { opacity: 1, translate: '0 0' }]);
+  };
+  leaving?.cancel();
+  // first opening: nothing to fade out
+  if (!store.classList.contains('open') || still.matches) return swap();
+  // old cards fade away, then the new row slides in once and stops
+  const fade = leaving = list.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+  fade.onfinish = () => {
+    swap();
+    fade.cancel();
+    glide(list, [{ opacity: 0, translate: '60px 0' }, { opacity: 1, translate: '0 0' }]);
+  };
 }
 
 function openStore(name) {
