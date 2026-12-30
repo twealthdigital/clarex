@@ -197,3 +197,7 @@ function showSlide(next) {
 }
 dots.forEach((dot, i) => dot.addEventListener('click', () => showSlide(i)));
 showSlide(0);
+
+// shop cards: favourite toggle
+document.querySelectorAll('.card button').forEach(b => b.addEventListener('click', () =>
+  b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true')));
