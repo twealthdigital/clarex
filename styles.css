@@ -283,7 +283,7 @@ body{background:#0b0402}
 #checkout li small{display:block;font-size:13px;color:#8d817b}
 #checkout .sum{display:flex;justify-content:space-between;font-size:26px;margin:16px 0 4px}
 #checkout .hint{margin:0 0 16px;font-size:14px;color:#8d817b}
-#checkout [type=submit]:not(.place){width:100%;height:58px;border:0;border-radius:8px;background:#2a1206;color:#fff;font:800 17px "EB Garamond",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+#checkout [type=submit]:not(.alt){width:100%;height:58px;border:0;border-radius:8px;background:#2a1206;color:#fff;font:800 17px "EB Garamond",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 /* title sits on one straight line */
 #sheet h2{left:auto;right:22px;top:24px;margin:0;white-space:nowrap;font-size:clamp(20px,6.6vw,26px)}
 /* checkout steps and logo loader */
@@ -324,7 +324,7 @@ body{background:#0b0402}
 .grid button[aria-pressed="true"]{color:#fff}
 .grid button:disabled{opacity:.3;cursor:default}
 .grid .pill{border-radius:12px}
-#checkout .place{width:100%;height:58px;margin-top:10px;border:1.5px solid #2a1206;border-radius:8px;background:#fff;color:#2a1206;font:800 17px "EB Garamond",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+#checkout .alt{width:100%;height:58px;margin-top:10px;border:1.5px solid #2a1206;border-radius:8px;background:#fff;color:#2a1206;font:800 17px "EB Garamond",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 .saved{margin-top:10px;font-size:15px;text-align:center}
 #wait{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#fff}
 #wait[hidden]{display:none}
