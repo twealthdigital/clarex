@@ -200,6 +200,25 @@
       <button type="button" class="shopon">Keep shopping</button>
     </div>
   </div>
+  <section id="checkout" aria-label="Checkout" inert>
+    <header>
+      <button type="button" class="back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5 7.500 12l7 7"/></svg></button>
+      <h2>Checkout</h2>
+    </header>
+    <form>
+      <h3>Delivery details</h3>
+      <label>Full name<input name="name" autocomplete="name" required pattern=".*\S.*"></label>
+      <label>Phone number<input name="phone" type="tel" autocomplete="tel" required pattern="[0-9+ ]{7,20}"></label>
+      <label>Address<input name="address" autocomplete="street-address" required pattern=".*\S.*"></label>
+      <label>City<input name="city" autocomplete="address-level2" required pattern=".*\S.*"></label>
+      <label>Note (optional)<textarea name="note" rows="2"></textarea></label>
+      <h3>Your order</h3>
+      <ul></ul>
+      <p class="sum"><span>Total</span><b></b></p>
+      <p class="hint">Delivery fee is confirmed after you send your order.</p>
+      <button type="submit">Send order on WhatsApp</button>
+    </form>
+  </section>
 </main>
 <script src="app.js"></script>
 </body>

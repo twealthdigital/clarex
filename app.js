@@ -379,7 +379,6 @@ function renderCart() {
 function openCart(button) {
   bagOpener = button;
   renderCart();
-  cart.querySelector('small').textContent = '';
   under = [$('#home'), store, product].filter(e => !e.inert);
   under.forEach(e => e.inert = true);
   cart.inert = false;
@@ -396,10 +395,7 @@ function closeCart() {
 document.querySelectorAll('.bag').forEach(b => b.addEventListener('click', () => openCart(b)));
 cart.addEventListener('click', e => {
   if (e.target === cart || e.target.closest('.close, .shopon')) return history.back();
-  if (e.target.closest('.checkout')) {
-    cart.querySelector('small').textContent = 'Online ordering is not connected yet. Your bag is saved on this phone.';
-    return;
-  }
+  if (e.target.closest('.checkout')) return openCheckout();
   const b = e.target.closest('[data-i]');
   if (!b) return;
   const i = +b.dataset.i;
@@ -467,7 +463,7 @@ document.querySelectorAll('.card').forEach(card => card.addEventListener('click'
 }));
 product.querySelector('.back').addEventListener('click', () => history.back());
 // also covers the phone's back button
-addEventListener('popstate', () => cart.classList.contains('open') ? closeCart() : product.classList.contains('open') ? closeProduct() : closeStore());
+addEventListener('popstate', () => cart.classList.contains('open') ? closeCart() : checkout.classList.contains('open') ? closeCheckout() : product.classList.contains('open') ? closeProduct() : closeStore());
 
 // swipe the handle or title down to close the bag
 const panel = cart.querySelector('.panel');
@@ -492,3 +488,36 @@ function dragEnd(e) {
 }
 panel.addEventListener('pointerup', dragEnd);
 panel.addEventListener('pointercancel', dragEnd);
+
+// checkout: opens from the bag and sends the order to the shop on WhatsApp
+const SHOP_WHATSAPP = ''; // shop number with country code, digits only, e.g. 2348012345678
+const checkout = $('#checkout'), form = checkout.querySelector('form');
+let behind = [];
+const total = () => bagItems.reduce((n, x) => n + x.price * x.qty, 0);
+function openCheckout() {
+  closeCart();
+  history.replaceState({ checkout: true }, '');
+  checkout.querySelector('ul').innerHTML = bagItems.map(x =>
+    `<li><img src="${src(x.name)}" alt=""><span>${x.name}<small>${x.size}, quantity ${x.qty}</small></span><b>$${x.price * x.qty}.00</b></li>`).join('');
+  checkout.querySelector('.sum b').textContent = `$${total()}.00`;
+  behind = [$('#home'), store, product].filter(e => !e.inert);
+  behind.forEach(e => e.inert = true);
+  checkout.inert = false;
+  checkout.scrollTop = 0;
+  checkout.classList.add('open');
+}
+function closeCheckout() {
+  checkout.classList.remove('open');
+  checkout.inert = true;
+  behind.forEach(e => e.inert = false);
+}
+checkout.querySelector('.back').addEventListener('click', () => history.back());
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(form));
+  const lines = bagItems.map(x => `${x.qty} x ${x.name} (${x.size}): $${x.price * x.qty}`);
+  const text = ['New CLAR_EX order', ...lines, `Total: $${total()}`, '',
+    `Name: ${d.name}`, `Phone: ${d.phone}`, `Address: ${d.address}, ${d.city}`, d.note && `Note: ${d.note}`]
+    .filter(x => x === '' || x).join('\n');
+  window.open(`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+});
