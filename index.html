@@ -71,7 +71,7 @@
     <header>
       <button type="button" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
       <svg class="mark" viewBox="380 295 450 432" role="img" aria-label="CLAR_EX"><use href="#mono"/></svg>
-      <button type="button" aria-label="Bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8ZM9 8V7a3 3 0 0 1 6 0v1"/></svg></button>
+      <button type="button" class="bag" aria-label="Bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8ZM9 8V7a3 3 0 0 1 6 0v1"/></svg><i></i></button>
     </header>
     <div class="search" role="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
@@ -138,7 +138,7 @@
   <section id="store" aria-label="Shop" inert>
     <header>
       <button type="button" class="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5 7.500 12l7 7"/></svg> <span>All categories</span></button>
-      <button type="button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/></svg></button>
+      <div class="acts"><button type="button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/></svg></button><button type="button" class="bag" aria-label="Bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8ZM9 8V7a3 3 0 0 1 6 0v1"/></svg><i></i></button></div>
     </header>
     <nav class="tabs" aria-label="Categories">
       <button type="button">Perfumes</button>
@@ -186,6 +186,19 @@
     </footer>
   </section>
   <div class="topfade" aria-hidden="true"></div>
+  <div id="cart" inert>
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+      <header><h2 id="cartTitle">Your bag</h2><button type="button" class="close" aria-label="Close bag">×</button></header>
+      <ul></ul>
+      <p class="empty">Your bag is empty.</p>
+      <footer>
+        <p><span>Total</span><b class="total"></b></p>
+        <button type="button" class="checkout">Checkout</button>
+        <small aria-live="polite"></small>
+      </footer>
+      <button type="button" class="shopon">Keep shopping</button>
+    </div>
+  </div>
 </main>
 <script src="app.js"></script>
 </body>

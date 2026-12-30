@@ -351,13 +351,72 @@ function pickSize(button) {
   glide(price, [{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }]);
 }
 product.querySelectorAll('.sizes button').forEach(b => b.addEventListener('click', () => pickSize(b)));
-let bagCount = 0;
+// the bag: saved on this phone and shared by every screen
+const cart = $('#cart');
+let bagItems = [], under = [], bagOpener;
+try { bagItems = JSON.parse(localStorage.getItem('clarex-bag') || '[]').filter(x => items[x.name]); } catch {}
+
+function renderCart() {
+  const count = bagItems.reduce((n, x) => n + x.qty, 0);
+  document.querySelectorAll('.bag i').forEach(i => i.textContent = count || '');
+  cart.querySelector('ul').innerHTML = bagItems.map((x, i) => `<li>
+    <img src="${src(x.name)}" alt="">
+    <div><h4>${x.name}</h4><p>${x.size}</p><b>$${x.price * x.qty}.00</b></div>
+    <div class="qty">
+      <button type="button" data-i="${i}" data-step="-1" aria-label="One less ${x.name}">−</button>
+      <span>${x.qty}</span>
+      <button type="button" data-i="${i}" data-step="1" aria-label="One more ${x.name}">+</button>
+      <button type="button" class="remove" data-i="${i}">Remove</button>
+    </div>
+  </li>`).join('');
+  cart.querySelector('.total').textContent = `$${bagItems.reduce((n, x) => n + x.price * x.qty, 0)}.00`;
+  cart.querySelector('ul').hidden = !count;
+  cart.querySelector('.empty').hidden = count > 0;
+  cart.querySelector('footer').hidden = !count;
+  cart.querySelector('.shopon').hidden = count > 0;
+  try { localStorage.setItem('clarex-bag', JSON.stringify(bagItems)); } catch {}
+}
+function openCart(button) {
+  bagOpener = button;
+  renderCart();
+  cart.querySelector('small').textContent = '';
+  under = [$('#home'), store, product].filter(e => !e.inert);
+  under.forEach(e => e.inert = true);
+  cart.inert = false;
+  cart.classList.add('open');
+  cart.querySelector('.close').focus({ preventScroll: true });
+  history.pushState({ cart: true }, '');
+}
+function closeCart() {
+  cart.classList.remove('open');
+  cart.inert = true;
+  under.forEach(e => e.inert = false);
+  bagOpener?.focus({ preventScroll: true });
+}
+document.querySelectorAll('.bag').forEach(b => b.addEventListener('click', () => openCart(b)));
+cart.addEventListener('click', e => {
+  if (e.target === cart || e.target.closest('.close, .shopon')) return history.back();
+  if (e.target.closest('.checkout')) {
+    cart.querySelector('small').textContent = 'Online ordering is not connected yet. Your bag is saved on this phone.';
+    return;
+  }
+  const b = e.target.closest('[data-i]');
+  if (!b) return;
+  const i = +b.dataset.i;
+  bagItems[i].qty += +b.dataset.step || -bagItems[i].qty;
+  if (bagItems[i].qty < 1) bagItems.splice(i, 1);
+  renderCart();
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && cart.classList.contains('open')) history.back(); });
+renderCart();
 // add to bag: the bottle leaves to the right, drops from the top into the bag, then the bag dips
 let adding = false;
 product.querySelector('.add').addEventListener('click', async () => {
   if (adding || flight) return;
   adding = true;
   const bag = product.querySelector('.bag'), badge = bag.querySelector('i');
+  const size = product.querySelector('.sizes button[aria-pressed="true"]');
+  const item = { name: product.querySelector('h2').textContent, size: size.textContent.trim(), price: +size.dataset.price, qty: 1 };
   if (!still.matches) {
     if (product.scrollTop) {
       product.scrollTo({ top: 0, behavior: 'smooth' });
@@ -392,7 +451,9 @@ product.querySelector('.add').addEventListener('click', async () => {
       glide(hero, [{ opacity: 0 }, { opacity: 1 }]);
     }
   }
-  badge.textContent = ++bagCount;
+  const same = bagItems.find(x => x.name === item.name && x.size === item.size);
+  if (same) same.qty++; else bagItems.push(item);
+  renderCart();
   glide(badge, [{ opacity: 0, translate: '0 -10px' }, { opacity: 1, translate: '0 0' }]);
   adding = false;
 });
@@ -406,4 +467,4 @@ document.querySelectorAll('.card').forEach(card => card.addEventListener('click'
 }));
 product.querySelector('.back').addEventListener('click', () => history.back());
 // also covers the phone's back button
-addEventListener('popstate', () => product.classList.contains('open') ? closeProduct() : closeStore());
+addEventListener('popstate', () => cart.classList.contains('open') ? closeCart() : product.classList.contains('open') ? closeProduct() : closeStore());
