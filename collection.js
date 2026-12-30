@@ -49,7 +49,6 @@
         b.dataset.i = i;
         b.firstChild.src = src(list[i][0]);
         b.setAttribute('aria-label', `Show ${list[i][0]}`);
-        b.style.background = `linear-gradient(160deg, ${list[i][1]}, ${list[i][2]})`;
       }
       b.classList.toggle('front', near < .5);
       b.style.setProperty('--a', `${pos * RING_STEP}deg`);
