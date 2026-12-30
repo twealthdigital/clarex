@@ -2,7 +2,7 @@
 (() => {
   const orbit = $('.orbit'), big = orbit.querySelector('.big'), path = orbit.querySelector('.arc path');
   const label = orbit.querySelector('.pick b'), view = orbit.querySelector('.pick button');
-  const names = ['Born in Roma', 'Aurum Noir', 'Sauvage Blue', 'Emerald', 'Mariner'], n = names.length;
+  const names = ['CLAR_EX Signature', 'Born in Roma', 'Aurum Noir', 'Sauvage Blue', 'Emerald', 'Mariner'], n = names.length;
   let pos = 0, target = 0, shown = -1, last = 0, hold = 0, frameId = 0, startX = null, swiped = false;
   const wrap = i => ((i % n) + n) % n;
 
@@ -25,7 +25,7 @@
   function draw() {
     const W = orbit.clientWidth, H = orbit.clientHeight;
     if (!W) return;
-    const cx = W * .49, cy = H * .42, rx = W * .33, ry = H * .34;
+    const cx = W * .49, cy = H * .4, rx = W * .33, ry = H * .32;
     path.setAttribute('d', `M${cx} ${cy - ry}A${rx} ${ry} 0 0 0 ${cx} ${cy + ry}`);
     thumbs.forEach((b, i) => {
       const d = wrap(i - pos + n / 2) - n / 2, a = d * .95, near = Math.max(0, 1 - Math.abs(d));
@@ -56,7 +56,7 @@
   new IntersectionObserver(([entry]) => {
     cancelAnimationFrame(frameId);
     last = 0;
-    hold = 2;
+    hold = 4;
     if (entry.isIntersecting) frameId = requestAnimationFrame(tick);
   }).observe(orbit);
 

@@ -526,3 +526,9 @@ body{background:#0b0402}
 #home .pick button{width:auto;height:40px;padding:0 24px;border-radius:10px;background:#fbf5ee;color:#2a1206;font:800 15px "EB Garamond",Georgia,serif;text-shadow:none}
 #home .thumbs button{display:block}
 .thumbs img{position:absolute;inset:6px;width:54px;height:54px}
+/* small bottles sit bare on the curve, no boxes */
+#home .thumbs button{left:-36px;top:-42px;width:72px;height:84px;background:none;box-shadow:none}
+#home .thumbs button[aria-current]{outline:0;background:radial-gradient(closest-side,#f6dfb466,#f6dfb400)}
+.thumbs img{inset:2px;width:68px;height:80px;filter:drop-shadow(0 0 5px #e8bf8c80) drop-shadow(0 6px 6px #000a)}
+.pick{max-width:55%}
+.pick{max-width:none;bottom:14px;font-size:21px}

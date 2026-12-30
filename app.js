@@ -219,6 +219,7 @@ const items = {
   // new arrivals have their own picture and no rating yet
   Sauvage: ['', 'New', 'sauvage'], Aurum: ['', 'New', 'aurum'], Ember: ['', 'New', 'ember'], Rouge: ['', 'New', 'rouge'],
   // the collection
+  'CLAR_EX Signature': ['', 'New', 'clarex-signature'],
   'Born in Roma': ['', 'New', 'born-in-roma'], 'Aurum Noir': ['', 'New', 'aurum-noir'], 'Sauvage Blue': ['', 'New', 'sauvage-blue'],
   Emerald: ['', 'New', 'emerald'], Mariner: ['', 'New', 'mariner']
 };
