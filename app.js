@@ -1,5 +1,5 @@
 const $ = s => document.querySelector(s);
-const loader = $('#loader'), bottle = $('#bottle'), press = $('#press'), logo = $('#logo'),
+const loader = $('#loader'), bottle = $('#bottle'), logo = $('#logo'),
   video = $('#bg'), canvas = $('#mist'), ctx = canvas.getContext('2d');
 const outlines = [...document.querySelectorAll('.outline')];
 const pens = [...document.querySelectorAll('.pen')];
@@ -63,7 +63,8 @@ function placeBottle(t) {
   bottle.style.visibility = t > .1 && t < 3.1 ? 'visible' : 'hidden';
   bottle.style.transformOrigin = `${44*s}px ${22*s}px`;
   bottle.style.transform = `translate(${nozzle.x - 44*s + kick}px, ${nozzle.y - 22*s}px) rotate(${angle}deg)`;
-  press.setAttribute('transform', `translate(0 ${10 * down})`);
+  // the label turns a little as it moves, like a bottle in a hand
+  bottle3d(10 * down, .07 * Math.sin(t * 1.3));
   // the spray leaves from the hole itself, which moves down with the button
   const r = angle * Math.PI / 180, dx = -2 * s, dy = 10 * down * s;
   nozzle = {x: nozzle.x + kick + dx * Math.cos(r) - dy * Math.sin(r), y: nozzle.y + dx * Math.sin(r) + dy * Math.cos(r)};
