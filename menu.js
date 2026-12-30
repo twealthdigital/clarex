@@ -115,7 +115,7 @@ drawer.querySelector('input').addEventListener('change', async e => {
 
 // bottom tab bar: a brown pill slides to the current tab
 const tabbar = $('#tabbar'), home = $('#home'), collections = home.querySelector('.collections');
-const names = ['home', 'shop', 'categories', 'collections'];
+const names = ['home', 'categories', 'shop', 'collections'];
 const slider = tabbar.querySelector('.slider'), cats = home.querySelector('.row-head'), shopSection = home.querySelector('.shop');
 let at = 0;
 // how far down the home screen an element sits, seen from the top of the screen
