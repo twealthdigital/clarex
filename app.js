@@ -217,7 +217,10 @@ const items = {
   Chocolate: ['chocolate-gold', 4.8], Gold: ['gold-silver', 4.9],
   Crystal: ['clear-glass-gold', 4.7], Chrome: ['chrome-gold', 4.8],
   // new arrivals have their own picture and no rating yet
-  Sauvage: ['', 'New', 'sauvage'], Aurum: ['', 'New', 'aurum'], Ember: ['', 'New', 'ember'], Rouge: ['', 'New', 'rouge']
+  Sauvage: ['', 'New', 'sauvage'], Aurum: ['', 'New', 'aurum'], Ember: ['', 'New', 'ember'], Rouge: ['', 'New', 'rouge'],
+  // the collection
+  'Born in Roma': ['', 'New', 'born-in-roma'], 'Aurum Noir': ['', 'New', 'aurum-noir'], 'Sauvage Blue': ['', 'New', 'sauvage-blue'],
+  Emerald: ['', 'New', 'emerald'], Mariner: ['', 'New', 'mariner']
 };
 const categories = {
   'Perfumes': ['Chocolate', 'Gold', 'Crystal', 'Chrome', 'Sauvage', 'Aurum', 'Ember', 'Rouge'],
