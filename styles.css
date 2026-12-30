@@ -479,3 +479,5 @@ body{background:#0b0402}
 #drawer .low .chat{left:16px;right:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);gap:10px;height:54px;padding:0 18px;border:0;border-radius:10px;background:#2a1206;color:#fbf5ee;font-size:16px;white-space:nowrap;outline:1px solid #e8bf8c;outline-offset:-5px;box-shadow:0 8px 18px #2a120640}
 #drawer .low .chat:focus-visible{outline:2px solid #c7773a;outline-offset:3px}
 #drawer .low .chat svg{width:22px;height:22px;padding:0;border-radius:0;background:none}
+#drawer .low .chat{left:20px;justify-content:center;width:60px;height:60px;padding:0;border-radius:50%}
+#drawer .low .chat svg{width:30px;height:30px;fill:currentColor;stroke:none}
