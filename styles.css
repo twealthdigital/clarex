@@ -511,3 +511,6 @@ body{background:#0b0402}
 .cats span img+img{right:22px;height:78px;margin:0}
 .cats span img:first-child{z-index:1}
 #home .cats button:has(span){width:178px}
+/* overlap the sheet's pieces so no hairline shows between them on scaled screens */
+#sheet .cap{margin-bottom:-2px}
+#sheet .foot{position:relative;margin-top:-2px}
