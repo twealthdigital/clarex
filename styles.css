@@ -499,3 +499,6 @@ body{background:#0b0402}
 .pager{position:absolute;right:0;bottom:8px;display:flex;gap:6px;width:calc((100% - 12px)/2);justify-content:center}
 #home .pager button{width:34px;height:34px;box-shadow:0 3px 10px #2a120614;font:800 16px "EB Garamond",Georgia,serif}
 #home .pager button[aria-current]{background:#2a1206;color:#fff}
+#tabbar .slider{background:linear-gradient(170deg,#6b3a1c,#3d1c0a 55%,#2a1206);box-shadow:inset 0 3px 5px #ffffff4d,inset 0 -5px 8px #0009,0 6px 12px #2a120666}
+#tabbar button[aria-current] svg{filter:drop-shadow(0 2px 1px #000b)}
+#tabbar button[aria-current]{text-shadow:0 2px 2px #000b}

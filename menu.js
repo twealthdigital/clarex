@@ -115,16 +115,30 @@ drawer.querySelector('input').addEventListener('change', async e => {
 
 // bottom tab bar: a brown pill slides to the current tab
 const tabbar = $('#tabbar'), home = $('#home'), collections = home.querySelector('.collections');
-const names = ['home', 'shop', 'collections', 'orders'];
+const names = ['home', 'shop', 'categories', 'collections'];
+const slider = tabbar.querySelector('.slider'), cats = home.querySelector('.row-head'), shopSection = home.querySelector('.shop');
+let at = 0;
+// how far down the home screen an element sits, seen from the top of the screen
+const below = el => el.getBoundingClientRect().top - home.getBoundingClientRect().top;
 function markTab() {
   const show = !home.hidden && !product.classList.contains('open') && !checkout.classList.contains('open') && $('#order').hidden;
   tabbar.classList.toggle('show', show);
   tabbar.inert = !show || !!covered && !orders.classList.contains('open') || drawer.classList.contains('open') || cart.classList.contains('open');
   const atEnd = home.scrollTop > 0 && home.scrollTop + home.clientHeight >= home.scrollHeight - 4;
-  const name = orders.classList.contains('open') ? 'orders' : store.classList.contains('open') ? 'shop'
-    : atEnd || home.scrollTop > 0 && collections.getBoundingClientRect().top < home.getBoundingClientRect().top + home.clientHeight * .6 ? 'collections' : 'home';
-  tabbar.style.setProperty('--at', names.indexOf(name));
+  const down = home.scrollTop;
+  const name = orders.classList.contains('open') ? null : store.classList.contains('open') ? 'shop'
+    : down <= 0 ? 'home'
+    : down + home.clientHeight >= home.scrollHeight - 4 || below(collections) < home.clientHeight * .6 ? 'collections'
+    : below(shopSection) < 150 ? 'shop'
+    : down > (below(cats) + down - 90) * .6 ? 'categories' : 'home';
   tabbar.querySelectorAll('button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === name));
+  slider.hidden = !name; // My orders has no tab
+  const next = names.indexOf(name);
+  if (next < 0 || next === at) return;
+  at = next;
+  tabbar.style.setProperty('--at', at);
+  // the pill stretches a little while it travels
+  if (!still.matches) slider.animate([{ scale: '1 1' }, { scale: '1.22 .9', offset: .4 }, { scale: '.97 1.02', offset: .8 }, { scale: '1 1' }], { duration: 480, easing: 'ease-out' });
 }
 const watcher = new MutationObserver(markTab);
 [home, store, product, checkout, orders, drawer, cart, $('#order')].forEach(e => watcher.observe(e, { attributes: true, attributeFilter: ['class', 'hidden'] }));
@@ -132,18 +146,12 @@ home.addEventListener('scroll', markTab, { passive: true });
 tabbar.addEventListener('click', e => {
   const name = e.target.closest('[data-tab]')?.dataset.tab;
   if (!name) return;
-  const onOrders = orders.classList.contains('open');
-  if (name === 'orders') {
-    if (!onOrders) { history.pushState({ page: 'orders' }, ''); sync(); }
-    else { history.replaceState({ page: 'orders' }, ''); sync(); }
-    return orders.scrollTo({ top: 0 });
-  }
-  if (onOrders) { history.replaceState({}, ''); sync(); }
+  if (orders.classList.contains('open')) { history.replaceState({}, ''); sync(); }
   if (name === 'shop') {
     if (!store.classList.contains('open')) openStore('Perfumes');
     return;
   }
   closeStore();
-  const top = name === 'home' ? 0 : home.scrollTop + collections.getBoundingClientRect().top - home.getBoundingClientRect().top - 60;
+  const top = name === 'home' ? 0 : home.scrollTop + below(name === 'categories' ? cats : collections) - (name === 'categories' ? 90 : 60);
   home.scrollTo({ top, behavior: still.matches ? 'auto' : 'smooth' });
 });
