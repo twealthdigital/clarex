@@ -1,96 +1,104 @@
-// collection: one huge bottle, the rest glide along a curve beside it
+// collection: a port of the Scoopie flavour ring. The big picture sweeps along a circle,
+// small bottles ride the outer ring and slide in and out of the top and bottom edges.
 (() => {
-  const orbit = $('.orbit'), big = orbit.querySelector('.big'), path = orbit.querySelector('.arc path');
-  const fadeLine = orbit.querySelector('.arc linearGradient');
-  const bubbles = Array.from({ length: 22 }, (_, i) => {
-    const el = document.createElement('i'), size = 5 + (i * 7) % 15;
-    el.className = 'bubble';
-    el.style.width = el.style.height = `${size}px`;
-    orbit.querySelector('.bubbles').append(el);
-    return el;
-  });
-  const label = orbit.querySelector('.pick b'), view = orbit.querySelector('.pick button');
-  const names = ['CLAR_EX Signature', 'Born in Roma', 'Aurum Noir', 'Sauvage Blue', 'Emerald', 'Mariner'], n = names.length;
-  let pos = 0, target = 0, shown = -1, last = 0, hold = 0, frameId = 0, startX = null, swiped = false;
-  const wrap = i => ((i % n) + n) % n;
+  const orbit = $('.orbit'), disc = orbit.querySelector('.disc'), center = orbit.querySelector('.center');
+  const title = orbit.querySelector('.oname'), price = orbit.querySelector('.oprice');
+  const add = orbit.querySelector('.oadd'), count = add.querySelector('i');
+  const list = [
+    ['CLAR_EX Signature', '#f6e7cd', '#d9ae6c'], ['Born in Roma', '#f0d5da', '#b9808c'], ['Aurum Noir', '#eee0bd', '#b4975a'],
+    ['Sauvage Blue', '#dfe8f7', '#8fa6cf'], ['Emerald', '#e0f0d8', '#96bf84'], ['Mariner', '#d8edf2', '#85b8c6'],
+  ];
+  const n = list.length, RING_STEP = 22, BIG_STEP = 34, STEP_MS = 1700, COST = 190, SIZE = '100 ML';
+  const mod = i => ((i % n) + n) % n;
+  const offset = (i, at) => { const d = mod(i - at); return d > n / 2 ? d - n : d; };
+  const smooth = t => t * t * (3 - 2 * t);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const el = (tag, cls) => Object.assign(document.createElement(tag), { className: cls });
+  let rot = 0, goto = null, pauseUntil = 0, shown = null, last = 0, frameId = 0, offs = [];
 
-  const thumbs = names.map((name, i) => {
-    const b = make('button', ''), img = make('img', '');
-    b.type = 'button';
-    b.setAttribute('aria-label', name);
-    img.alt = '';
+  const layers = list.map(([name, from, to]) => {
+    const tint = el('div', 'tint'), layer = el('div', 'layer'), img = el('img', '');
+    tint.style.background = `linear-gradient(160deg, ${from}, ${to})`;
+    disc.append(tint);
     img.src = src(name);
+    img.alt = name;
+    img.draggable = false;
+    img.onclick = () => openProduct(name, img);
+    layer.append(img);
+    center.append(layer);
+    return { layer, img, tint };
+  });
+  // one circle for each place on the ring, five above and five below the front
+  const beads = Array.from({ length: 11 }, () => {
+    const b = el('button', 'bead'), img = el('img', '');
+    b.type = 'button';
+    img.alt = '';
     b.append(img);
-    b.onclick = () => {
-      if (swiped) return;
-      target += wrap(i - target + n / 2) - n / 2; // the shortest way round
-      hold = 6;
-    };
-    orbit.querySelector('.thumbs').append(b);
+    b.onclick = () => { goto = +b.dataset.at; };
+    orbit.querySelector('.beads .ring').append(b);
     return b;
   });
+  const inBag = name => bagItems.filter(x => x.name === name).reduce((t, x) => t + x.qty, 0);
 
-  function draw(time = 0) {
-    const W = orbit.clientWidth, H = orbit.clientHeight;
-    if (!W) return;
-    // a half circle that bulges to the left, running right behind the small bottles
-    const cx = W * .74, cy = H * .48, rx = W * .56, ry = H * .36;
-    const point = (a, r = 0) => [cx - (rx + r) * Math.cos(a), cy + (ry + r) * Math.sin(a)];
-    path.setAttribute('d', `M${point(-1.6)}A${rx} ${ry} 0 0 0 ${point(1.6)}`);
-    fadeLine.setAttribute('y1', cy - ry);
-    fadeLine.setAttribute('y2', cy + ry);
-    // bubbles stream along the band and melt away before either end
-    const drift = still.matches ? 0 : time / 14000;
-    bubbles.forEach((el, i) => {
-      const t = (i / bubbles.length + drift * (1 + (i % 3) * .3)) % 1;
-      const [x, y] = point((.5 - t) * 3.1, Math.sin(i * 2.4 + drift * 9) * 56);
-      el.style.translate = `${x}px ${y}px`;
-      el.style.opacity = Math.sin(t * Math.PI) ** 1.5;
+  function draw() {
+    const at = Math.round(rot), front = mod(at), name = list[front][0];
+    beads.forEach((b, k) => {
+      const place = at + k - 5, i = mod(place), pos = place - rot, near = Math.abs(pos);
+      b.dataset.at = place;
+      if (b.dataset.i !== String(i)) {
+        b.dataset.i = i;
+        b.firstChild.src = src(list[i][0]);
+        b.setAttribute('aria-label', `Show ${list[i][0]}`);
+        b.style.background = `linear-gradient(160deg, ${list[i][1]}, ${list[i][2]})`;
+      }
+      b.classList.toggle('front', near < .5);
+      b.style.setProperty('--a', `${pos * RING_STEP}deg`);
+      b.style.setProperty('--s', .88 + .36 * smooth(Math.max(0, 1 - near)));
     });
-    thumbs.forEach((b, i) => {
-      const d = wrap(i - pos + n / 2) - n / 2, near = Math.max(0, 1 - Math.abs(d));
-      // they come out of the big bottle at the bottom and go back into it at the top
-      const a = Math.max(-1.62, Math.min(1.62, d * .74)), inside = Math.min(1, Math.max(0, (Math.abs(a) - .95) / .65));
-      const fade = Math.min(1, Math.max(0, (1.62 - Math.abs(a)) / .25));
-      const [x, y] = point(a);
-      b.style.translate = `${x}px ${y}px`;
-      b.style.scale = (.95 + .5 * near) * (1 - .65 * inside);
-      b.style.opacity = fade;
-      b.style.visibility = fade ? '' : 'hidden';
-      b.toggleAttribute('aria-current', Math.abs(d) < .5);
+    count.textContent = inBag(name) || '';
+    if (shown === front) return;
+    shown = front;
+    layers.forEach(({ layer, img, tint }, i) => {
+      const off = offset(i, at), jumped = offs.length && Math.abs(off - offs[i]) > 2;
+      offs[i] = off;
+      // a picture that wraps from one end to the other jumps instead of spinning back
+      layer.style.transition = img.style.transition = jumped ? 'none' : '';
+      layer.style.setProperty('--a', `${-off * BIG_STEP}deg`);
+      layer.style.opacity = off ? 0 : 1;
+      layer.classList.toggle('front', !off);
+      tint.style.opacity = off ? 0 : 1;
     });
-    const now = wrap(Math.round(pos));
-    if (now === shown) return;
-    shown = now;
-    big.src = src(names[now]);
-    big.alt = label.textContent = names[now];
-    if (!still.matches) big.animate([{ opacity: 0, translate: '-18% 24%', scale: .55 }, { opacity: 1, translate: '0 0', scale: 1 }], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    title.textContent = name;
+    price.textContent = `$${COST}`;
+    add.setAttribute('aria-label', `Add ${name} for $${COST}`);
+    [title, price].forEach(el => { el.style.animation = 'none'; el.offsetWidth; el.style.animation = ''; });
   }
-  function tick(time) {
-    const dt = Math.min(.05, (time - last) / 1000 || 0);
-    last = time;
-    hold -= dt;
-    if (hold <= 0 && !still.matches) { target = Math.round(target) + 1; hold = 3; }
-    pos = still.matches ? target : pos + (target - pos) * (1 - Math.exp(-dt * 4));
-    draw(time);
+  function tick(now) {
+    const dt = Math.min(64, now - (last || now));
+    last = now;
+    // stand still while a product or the bag is open
+    if (!flight && !document.querySelector('#product.open, #cart.open')) {
+      if (goto !== null) {
+        rot += (goto - rot) * Math.min(1, dt / 140);
+        if (Math.abs(goto - rot) < .004) { rot = goto; goto = null; pauseUntil = now + 2500; }
+      } else if (!still && now > pauseUntil) rot -= dt / STEP_MS;
+    }
+    draw();
     frameId = requestAnimationFrame(tick);
   }
   // only moves while it is on screen
   new IntersectionObserver(([entry]) => {
     cancelAnimationFrame(frameId);
     last = 0;
-    hold = 4;
     if (entry.isIntersecting) frameId = requestAnimationFrame(tick);
   }).observe(orbit);
 
-  // swipe sideways to turn it; up and down still scrolls the page
-  orbit.addEventListener('pointerdown', e => { startX = e.clientX; swiped = false; });
-  orbit.addEventListener('pointerup', e => {
-    if (startX === null || Math.abs(e.clientX - startX) < 40) return;
-    swiped = true;
-    target = Math.round(target) + (e.clientX < startX ? 1 : -1);
-    hold = 6;
-  });
-  view.onclick = () => openProduct(names[shown], big);
+  add.onclick = () => {
+    const name = list[shown][0];
+    const same = bagItems.find(x => x.name === name && x.size === SIZE);
+    if (same) same.qty++; else bagItems.push({ name, size: SIZE, price: COST, qty: 1 });
+    renderCart();
+    draw();
+  };
   draw();
 })();

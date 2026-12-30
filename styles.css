@@ -515,40 +515,11 @@ body{background:#0b0402}
 #sheet .foot{position:relative;margin-top:-2px}
 .collections{margin:28px 0 0}
 .collections h3{margin-left:24px}
-.orbit{position:relative;height:520px;overflow:hidden;touch-action:pan-y;border-radius:32px;margin:0 12px;background:radial-gradient(120% 90% at 85% 35%,#7a431f,#3a1b0a 45%,#1a0a02);color:#fbf5ee}
-.arc{position:absolute;inset:0;width:100%;height:100%}
-.arc path{fill:none;stroke:#e8bf8c99;stroke-width:1.5}
-.orbit .big{position:absolute;right:-9%;top:2%;width:72%;height:96%;object-fit:contain;object-position:center;filter:drop-shadow(0 24px 22px #000a);pointer-events:none}
-#home .thumbs button{position:absolute;left:-33px;top:-33px;width:66px;height:66px;padding:7px;border-radius:20px;background:#fbf5ee;box-shadow:0 8px 16px #0007}
-#home .thumbs button[aria-current]{outline:2px solid #e8bf8c;outline-offset:3px}
-.thumbs img{width:100%;height:100%;object-fit:contain;pointer-events:none}
-.pick{position:absolute;left:18px;bottom:18px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;font:800 26px "EB Garamond",Georgia,serif;text-shadow:0 2px 8px #000}
-#home .pick button{width:auto;height:40px;padding:0 24px;border-radius:10px;background:#fbf5ee;color:#2a1206;font:800 15px "EB Garamond",Georgia,serif;text-shadow:none}
-#home .thumbs button{display:block}
-.thumbs img{position:absolute;inset:6px;width:54px;height:54px}
 /* small bottles sit bare on the curve, no boxes */
-#home .thumbs button{left:-36px;top:-42px;width:72px;height:84px;background:none;box-shadow:none}
-#home .thumbs button[aria-current]{outline:0;background:radial-gradient(closest-side,#f6dfb466,#f6dfb400)}
-.thumbs img{inset:2px;width:68px;height:80px;filter:drop-shadow(0 0 5px #e8bf8c80) drop-shadow(0 6px 6px #000a)}
-.pick{max-width:55%}
-.pick{max-width:none;bottom:14px;font-size:21px}
 /* collection: no brown card, big bottle half off the left edge, soft flowing band */
-.orbit{margin:0;border-radius:0;background:none;color:#2a1206}
-.arc path{stroke:url(#arcFade);stroke-width:62;stroke-linecap:round;filter:blur(7px)}
-.bubble{position:absolute;left:0;top:0;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#e8c9a8cc 35%,#a9713f99 75%,#8a4b2266);pointer-events:none}
-.orbit .big{left:-60%;right:auto;top:3%;width:120%;height:88%;filter:drop-shadow(0 22px 20px #2a120655)}
-.thumbs img{filter:drop-shadow(0 8px 7px #2a120666)}
-#home .thumbs button[aria-current]{background:radial-gradient(closest-side,#fff,#fff0)}
-.pick{left:auto;right:20px;align-items:flex-end;text-shadow:none}
-#home .pick button{background:#2a1206;color:#fbf5ee}
-.orbit{overflow:visible;overflow-x:clip}
-.arc{overflow:visible}
 /* intro: an oversized black and gold bottle filling the bottom of the frame */
 #bottle{height:128%;filter:drop-shadow(0 26px 34px #000e) drop-shadow(0 -2px 18px #e0a85a66)}
 /* collection: big bottle on the right with 70% showing, solid curve behind the small ones */
-.arc path{stroke-width:58;filter:blur(1px)}
-.orbit .big{left:auto;right:0;top:14%;width:auto;height:72%;transform:translateX(30%)}
-.pick{left:20px;right:auto;align-items:flex-start}
 .hero.wide{left:51%;right:auto;top:118px;width:auto;height:min(47vh,410px);max-width:none}
 @media (max-height:780px){.hero.wide{width:auto;height:44vh}}
 /* every bottle is sized by height so none runs into the About text */
@@ -557,10 +528,32 @@ body{background:#0b0402}
 @media (max-height:780px){.hero,.hero.wide{width:auto;height:43vh}}
 #product .intro h2.long{font-size:clamp(30px,8.6vw,36px);line-height:1}
 /* collection: huge bottle, wide curve that runs into it at both ends */
-.orbit{height:600px}
-.arc path{stroke-width:104}
-.orbit .big{left:78%;right:auto;top:2%;width:auto;max-width:none;height:96%;transform:translateX(-50%);z-index:2}
-.orbit .pick{z-index:3}
-.orbit .big{left:80%;top:0;height:89%}
-.orbit .pick{text-shadow:0 0 6px #fff,0 0 12px #fff,0 0 18px #fff}
-.orbit{height:620px}
+/* collection, same layout and motion as the Scoopie flavour ring */
+.orbit{container-type:inline-size}
+.stage{--u:calc(100cqw / 390);--bg:#f8f6f4;position:relative;height:calc(var(--u)*540);overflow:hidden}
+.center{position:absolute;left:calc(var(--u)*-70);top:50%;width:0;height:0}
+.stage .ring{position:absolute;left:calc(var(--u)*20);top:50%;width:0;height:0}
+.band,.band-in{position:absolute;border-radius:50%;translate:-50% -50%;aspect-ratio:1;border:1.5px solid #8a4b2244}
+.band{width:calc(var(--u)*704);background:radial-gradient(circle,transparent calc(var(--u)*286),#8a4b2216 calc(var(--u)*288))}
+.band-in{width:calc(var(--u)*576)}
+.disc,.layer{position:absolute;width:calc(var(--u)*500);aspect-ratio:1;translate:-50% -50%}
+.disc{border-radius:50%;overflow:hidden;border:5px solid #fff;box-shadow:0 0 0 1.5px #8a4b2233,0 14px 34px #2a120633}
+.tint{position:absolute;inset:0;opacity:0;transition:opacity .5s}
+.layer{pointer-events:none;opacity:0;transform:rotate(var(--a));transition:transform .7s cubic-bezier(.3,.8,.25,1),opacity .5s}
+.layer img{position:absolute;left:calc(var(--u)*440);top:50%;height:calc(var(--u)*430);width:auto;max-width:none;translate:-50% -50%;transform:rotate(calc(var(--a)*-1));transition:transform .7s cubic-bezier(.3,.8,.25,1);filter:drop-shadow(0 14px 14px #2a120655)}
+.layer.front img{pointer-events:auto;cursor:pointer}
+.beads{position:absolute;inset:0;pointer-events:none}
+#home .bead{position:absolute;z-index:1;display:block;left:calc(var(--u)*-32);top:calc(var(--u)*-32);width:calc(var(--u)*64);height:calc(var(--u)*64);padding:6px;border:3px solid #fff;border-radius:50%;pointer-events:auto;cursor:pointer;box-shadow:0 6px 14px #2a120633;transform:rotate(var(--a)) translateX(calc(var(--u)*320)) rotate(calc(var(--a)*-1)) scale(var(--s))}
+#home .bead.front{border-color:#e0a85c}
+.bead img{width:100%;height:100%;object-fit:contain}
+.stage::before,.stage::after{content:"";position:absolute;z-index:2;left:0;right:0;pointer-events:none}
+.stage::before{top:0;height:calc(var(--u)*92);background:linear-gradient(var(--bg) 40%,#f8f6f4a6 70%,#f8f6f400)}
+.stage::after{bottom:0;height:calc(var(--u)*110);background:linear-gradient(#f8f6f400,#f8f6f48c 45%,var(--bg));backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);mask-image:linear-gradient(transparent,#000 60%);-webkit-mask-image:linear-gradient(transparent,#000 60%)}
+.oname{position:absolute;z-index:3;top:calc(var(--u)*10);left:0;right:0;margin:0;text-align:center;white-space:nowrap;pointer-events:none;font:800 calc(var(--u)*38)/1.1 "EB Garamond",Georgia,serif;color:#2a1206;animation:note .5s both}
+.buy{position:absolute;z-index:3;left:calc(var(--u)*18);bottom:calc(var(--u)*24);display:flex;align-items:center;gap:14px}
+.oprice{font:800 calc(var(--u)*30) "EB Garamond",Georgia,serif;color:#2a1206;animation:note .5s both}
+#home .oadd{position:relative;display:flex;align-items:center;gap:6px;width:auto;height:40px;padding:0 18px 0 14px;border:0;border-radius:99px;background:#2a1206;color:#fff;font:800 16px "EB Garamond",Georgia,serif;box-shadow:0 4px 0 #e0a85c;cursor:pointer}
+.oadd i{position:absolute;top:-8px;right:-4px;min-width:22px;border-radius:99px;background:#e0a85c;color:#2a1206;font:800 13px/22px "EB Garamond",serif}
+.oadd i:empty{display:none}
+@keyframes note{from{opacity:0;transform:translateY(10px)}}
+.layer img{max-width:calc(var(--u)*320);object-fit:contain}
