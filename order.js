@@ -2,7 +2,7 @@
 const flow = $('#order'), busy = flow.querySelector('.busy'), box = flow.querySelector('.dialog'),
   details = $('#details'), receipt = $('#receipt'), viewer = flow.querySelector('.viewer');
 const feed = receipt.querySelector('.feed'), slip = feed.querySelector('img'), actions = receipt.querySelectorAll('.actions button');
-let order = null, loading, printed = false, skipPop = false;
+let order = null, loading, printed = false, skipPop = false, flat = '';
 
 const show = (el, on) => { el.classList.toggle('open', on); el.inert = !on; };
 function showStage(stage) {
@@ -95,8 +95,8 @@ function drawReceipt() {
     }
   };
   const pair = (left, right, size = 24, bold) => {
-    c.font = font(size, bold);
-    lines.push({ s: right, x: W - P, y, f: font(size, bold), align: 'right' });
+    c.font = font(size, true);
+    lines.push({ s: right, x: W - P, y, f: font(size, true), align: 'right' });
     text(left, { size, bold, width: W - P * 2 - c.measureText(right).width - 20 });
   };
   const rule = () => { lines.push({ rule: true, y: y - 8 }); y += 30; };
@@ -109,7 +109,14 @@ function drawReceipt() {
   rule();
   for (const x of order.items) {
     pair(x.name, `$${x.price * x.qty}.00`);
-    text(`${x.qty} x $${x.price}.00, ${x.size}`, { size: 20 });
+    // quantity, the unit price in bold, then the size
+    let at = P;
+    for (const [s, bold] of [[`${x.qty} x `], [`$${x.price}.00`, true], [`, ${x.size}`]]) {
+      lines.push({ s, x: at, y, f: font(20, bold), align: 'left' });
+      c.font = font(20, bold);
+      at += c.measureText(s).width;
+    }
+    y += 29;
     y += 6;
   }
   rule();
@@ -145,14 +152,32 @@ function drawReceipt() {
       c.font = l.f; c.textAlign = l.align; c.fillText(l.s, l.x, l.y);
     }
   }
+  return canvas;
+}
+
+function bend(flat) {
+  const A = 16, canvas = document.createElement('canvas'), c = canvas.getContext('2d');
+  canvas.width = flat.width + A * 2;
+  canvas.height = flat.height;
+  for (let y = 0; y < flat.height; y++)
+    c.drawImage(flat, 0, y, flat.width, 1, A + A * Math.sin(y / flat.height * Math.PI * 1.6), y, flat.width, 1);
+  // light and shade where the paper curves
+  const shade = c.createLinearGradient(0, 0, 0, flat.height);
+  [[0, .1], [.3, 0], [.62, .09], [.82, 0], [1, .1]].forEach(([at, dark]) => shade.addColorStop(at, `rgba(74,37,16,${dark})`));
+  c.globalCompositeOperation = 'source-atop';
+  c.fillStyle = shade;
+  c.fillRect(0, 0, canvas.width, canvas.height);
   return canvas.toDataURL('image/png');
 }
 
 function print() {
   if (printed) return;
   printed = true;
-  const url = drawReceipt();
-  slip.src = viewer.querySelector('img').src = url;
+  const paperCanvas = drawReceipt();
+  flat = paperCanvas.toDataURL('image/png');
+  viewer.querySelector('img').src = flat;
+  slip.src = bend(paperCanvas);
+  slip.getAnimations().forEach(a => a.cancel());
   slip.alt = `Receipt ${order.id}, total $${order.total}.00`;
   feed.classList.remove('done');
   feed.scrollTop = 0;
@@ -162,9 +187,17 @@ function print() {
     const paper = slip.animate([{ translate: '0 -100%' }, { translate: '0 0' }],
       { duration: still.matches ? 1 : 3400, delay: still.matches ? 0 : 450, easing: still.matches ? 'linear' : 'steps(48, end)', fill: 'backwards' });
     paper.onfinish = () => {
-      receipt.classList.remove('printing');
-      feed.classList.add('done');
-      actions.forEach(b => b.disabled = false);
+      receipt.classList.remove('printing'); // the light turns yellow
+      const drop = slip.animate([
+        { translate: '0 0', rotate: '0deg' },
+        { translate: '0 46px', rotate: '-2.4deg', offset: .5 },
+        { translate: '0 24px', rotate: '.6deg', offset: .76 },
+        { translate: '0 32px', rotate: '-1.4deg' }
+      ], { duration: still.matches ? 1 : 750, delay: still.matches ? 0 : 280, easing: 'ease-in-out', fill: 'forwards' });
+      drop.onfinish = () => {
+        feed.classList.add('done');
+        actions.forEach(b => b.disabled = false);
+      };
     };
   });
 }
@@ -180,9 +213,9 @@ box.querySelector('.send').addEventListener('click', () => {
 receipt.querySelector('.view').addEventListener('click', () => go('view'));
 receipt.querySelector('.download').addEventListener('click', () => {
   const link = document.createElement('a');
-  link.href = slip.src;
+  link.href = flat;
   link.download = `CLAR_EX-receipt-${order.id}.png`;
   link.click();
 });
 viewer.querySelector('button').addEventListener('click', () => history.back());
-busy.querySelector('path').setAttribute('d', $('#mono').getAttribute('d'));
+[busy, receipt.querySelector('.printer')].forEach(e => e.querySelector('path').setAttribute('d', $('#mono').getAttribute('d')));

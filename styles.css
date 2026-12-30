@@ -390,14 +390,18 @@ body{background:#0b0402}
 #details dd{margin:0;text-align:right;overflow-wrap:anywhere}
 /* printer and paper */
 #receipt .panel{height:92%;max-height:92%;padding:0 18px calc(env(safe-area-inset-bottom,0px) + 16px);background:#efe7df}
-.printer{position:relative;z-index:1;flex:none;height:56px;border-radius:16px;background:linear-gradient(#4a2510,#2a1206);box-shadow:0 8px 14px #2a120640}
-.printer i{position:absolute;left:6%;right:6%;bottom:9px;height:9px;border-radius:5px;background:#0b0402}
-.printer b{position:absolute;right:18px;top:14px;width:9px;height:9px;border-radius:50%;background:#7bd88f}
+.printer{position:relative;z-index:1;flex:none;height:92px;border-radius:18px;background:linear-gradient(#4a2510,#2a1206);box-shadow:0 8px 14px #2a120640}
+.printer p{display:flex;align-items:center;justify-content:center;gap:9px;padding-top:13px;color:#fff;font-size:21px;letter-spacing:.22em}
+.printer svg{width:34px;height:34px;fill:#fff}
+/* the slot the paper comes out of */
+.printer i{position:absolute;left:5%;right:5%;bottom:14px;height:12px;border-radius:6px;background:#000;border:1px solid #b9855c;box-shadow:0 1px 0 #ffffff40}
+.printer b{position:absolute;right:18px;top:22px;width:10px;height:10px;border-radius:50%;background:#ffd21f;box-shadow:0 0 8px #ffd21f}
 .printing .printer{animation:rattle .14s linear .45s 24 alternate}
-.printing .printer b{background:#ffb84d;animation:blink .4s steps(2,jump-none) infinite}
-.feed{flex:1;min-height:0;margin:-13px 9% 0;overflow:hidden}
+.printing .printer b{background:#5fe37d;box-shadow:0 0 8px #5fe37d;animation:blink .4s steps(2,jump-none) infinite}
+/* starts at the middle of the slot, so the paper appears from inside it */
+.feed{position:relative;z-index:2;flex:1;min-height:0;margin:-20px 5% 0;padding:0 16px;overflow:hidden}
 .feed.done{overflow-y:auto;scrollbar-width:none}
-.feed img{display:block;width:100%;filter:drop-shadow(0 4px 8px #2a120626)}
+.feed img{display:block;width:100%;padding-bottom:0;filter:drop-shadow(0 6px 9px #2a120633)}
 .actions{display:flex;gap:10px;flex:none;padding-top:14px}
 .actions button{flex:1;height:54px;border:1.5px solid #2a1206;border-radius:8px;background:#fff;color:#2a1206;text-transform:uppercase;letter-spacing:.06em}
 #order .actions .download{background:#2a1206;color:#fff}
@@ -407,3 +411,4 @@ body{background:#0b0402}
 .viewer button{position:absolute;right:18px;top:calc(env(safe-area-inset-top,0px) + 18px);width:40px;height:40px;border:0;border-radius:50%;background:#fff;color:#2a1206}
 @keyframes rattle{to{translate:0 1.5px}}
 @keyframes blink{50%{opacity:.2}}
+#order .actions .view{background:transparent}
