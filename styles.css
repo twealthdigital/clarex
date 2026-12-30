@@ -502,3 +502,12 @@ body{background:#0b0402}
 #tabbar .slider{background:linear-gradient(170deg,#6b3a1c,#3d1c0a 55%,#2a1206);box-shadow:inset 0 3px 5px #ffffff4d,inset 0 -5px 8px #0009,0 6px 12px #2a120666}
 #tabbar button[aria-current] svg{filter:drop-shadow(0 2px 1px #000b)}
 #tabbar button[aria-current]{text-shadow:0 2px 2px #000b}
+/* categories: brown tiles with the bottles breaking out of the top and right */
+.row-head{margin-bottom:0}
+.cats{gap:24px;padding:40px 32px 12px 24px;scroll-padding:0 24px}
+#home .cats button{position:relative;justify-content:flex-start;width:164px;height:74px;padding:0 0 0 14px;border-radius:18px;background:linear-gradient(135deg,#5a2e14,#2a1206 70%);color:#fff;box-shadow:inset 0 2px 3px #ffffff33,0 8px 16px #2a120640}
+.cats img{position:absolute;right:-12px;bottom:6px;height:100px;pointer-events:none;filter:drop-shadow(0 6px 5px #0008)}
+.cats span{display:contents}
+.cats span img+img{right:22px;height:78px;margin:0}
+.cats span img:first-child{z-index:1}
+#home .cats button:has(span){width:178px}
