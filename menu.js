@@ -116,7 +116,7 @@ drawer.querySelector('input').addEventListener('change', async e => {
 // bottom tab bar: a brown pill slides to the current tab
 const tabbar = $('#tabbar'), home = $('#home'), collections = home.querySelector('.collections');
 const names = ['home', 'categories', 'shop', 'collections'];
-const slider = tabbar.querySelector('.slider'), cats = home.querySelector('.row-head'), shopSection = home.querySelector('.shop');
+const slider = tabbar.querySelector('.slider'), shopSection = home.querySelector('.shop');
 let at = 0;
 // how far down the home screen an element sits, seen from the top of the screen
 const below = el => el.getBoundingClientRect().top - home.getBoundingClientRect().top;
@@ -126,11 +126,10 @@ function markTab() {
   tabbar.inert = !show || !!covered && !orders.classList.contains('open') || drawer.classList.contains('open') || cart.classList.contains('open');
   const atEnd = home.scrollTop > 0 && home.scrollTop + home.clientHeight >= home.scrollHeight - 4;
   const down = home.scrollTop;
-  const name = orders.classList.contains('open') ? null : store.classList.contains('open') ? 'shop'
+  const name = orders.classList.contains('open') ? null : store.classList.contains('open') ? 'categories'
     : down <= 0 ? 'home'
     : down + home.clientHeight >= home.scrollHeight - 4 || below(collections) < home.clientHeight * .6 ? 'collections'
-    : below(shopSection) < 150 ? 'shop'
-    : down > (below(cats) + down - 90) * .6 ? 'categories' : 'home';
+    : below(shopSection) < home.clientHeight * .4 ? 'shop' : 'home';
   tabbar.querySelectorAll('button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === name));
   slider.hidden = !name; // My orders has no tab
   const next = names.indexOf(name);
@@ -147,11 +146,11 @@ tabbar.addEventListener('click', e => {
   const name = e.target.closest('[data-tab]')?.dataset.tab;
   if (!name) return;
   if (orders.classList.contains('open')) { history.replaceState({}, ''); sync(); }
-  if (name === 'shop') {
+  if (name === 'categories') {
     if (!store.classList.contains('open')) openStore('Perfumes');
     return;
   }
   closeStore();
-  const top = name === 'home' ? 0 : home.scrollTop + below(name === 'categories' ? cats : collections) - (name === 'categories' ? 90 : 60);
+  const top = name === 'home' ? 0 : home.scrollTop + below(name === 'shop' ? shopSection : collections) - 80;
   home.scrollTo({ top, behavior: still.matches ? 'auto' : 'smooth' });
 });
