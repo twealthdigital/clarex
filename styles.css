@@ -84,3 +84,7 @@ body{background:#0b0402}
 .banner{height:200px}
 .banner h2{margin:4px 0 16px;font-size:clamp(32px,calc(21vw - 42px),46px)}
 .art img{width:min(calc(40vw - 36px),120px)}
+.banner{height:220px}
+.art img{top:18px;right:2px;width:min(calc(26vw + 38px),150px)}
+.banner{height:232px}
+.art img{top:14px}
