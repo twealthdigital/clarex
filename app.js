@@ -800,15 +800,16 @@ mapSearch.addEventListener('submit', e => {
 checkout.querySelector('.findmap').addEventListener('click', () => {
   openSheet(mapView);
   if (!map) {
-    map = L.map('map', { zoomControl: false }).setView([9.08, 8.68], 6); // Nigeria
+    map = L.map('map', { zoomControl: false, attributionControl: false }).setView([9.08, 8.68], 6); // Nigeria
     // OpenFreeMap street map: no key needed
-    map.attributionControl.addAttribution('OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors');
     try {
       L.maplibreGL({ style: 'https://tiles.openfreemap.org/styles/liberty' }).addTo(map);
     } catch {
       mapNote.textContent = 'This phone cannot draw the map. Type the address instead.';
     }
     map.setMaxZoom(19);
+    // the map's licence needs a credit: it shows briefly, then folds into the small i
+    setTimeout(() => { mapView.querySelector('.credit').open = false; }, 5000);
     map.on('click', e => point(e.latlng.lat, e.latlng.lng));
     mapNote.textContent ||= 'Search, or tap the map to drop the pin.';
   }

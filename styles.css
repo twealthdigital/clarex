@@ -355,3 +355,8 @@ body{background:#0b0402}
 #mapview footer p{min-height:24px;margin:0 0 10px;font-size:16px}
 #mapview .use{width:100%;height:56px;border:0;border-radius:8px;background:#2a1206;color:#fff;font:800 17px "EB Garamond",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 #mapview .use:disabled{opacity:.4;cursor:default}
+.credit{position:absolute;right:8px;bottom:8px;z-index:1000;display:flex;flex-direction:row-reverse;align-items:center;gap:6px;font:11px system-ui,sans-serif;color:#2a1206}
+.credit summary{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fffc;list-style:none;font:italic 700 12px Georgia,serif;cursor:pointer}
+.credit summary::-webkit-details-marker{display:none}
+.credit span{position:absolute;right:26px;bottom:1px;white-space:nowrap;padding:2px 8px;border-radius:9px;background:#fffc}
+.credit a{color:inherit}
