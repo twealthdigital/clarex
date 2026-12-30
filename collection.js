@@ -52,7 +52,7 @@
       }
       b.classList.toggle('front', near < .5);
       b.style.setProperty('--a', `${pos * RING_STEP}deg`);
-      b.style.setProperty('--s', .88 + .36 * smooth(Math.max(0, 1 - near)));
+      b.style.setProperty('--s', .88 + .3 * smooth(Math.max(0, 1 - near)));
     });
     count.textContent = inBag(name) || '';
     if (shown === front) return;

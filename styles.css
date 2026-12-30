@@ -560,3 +560,15 @@ body{background:#0b0402}
 /* small bottles stand on their own: no circle behind them, and bigger */
 #home .bead,#home .bead.front{left:calc(var(--u)*-40);top:calc(var(--u)*-48);width:calc(var(--u)*80);height:calc(var(--u)*96);padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 .bead img{filter:drop-shadow(0 8px 7px #2a120666)}
+/* small bottles ride down the left side, so the whole ring is mirrored and the big bottle sits on the right */
+.stage .ring{left:calc(100% - var(--u)*20)}
+.stage .beads .ring{left:calc(var(--u)*20)}
+.center{left:calc(100% + var(--u)*70)}
+.stage>.ring,.center,.beads{scale:-1 1}
+.beads .ring{scale:none}
+/* flip the pictures back so labels read the right way round */
+.layer img{transform:rotate(calc(var(--a)*-1)) scaleX(-1)}
+.bead img{scale:-1 1}
+.buy{left:auto;right:calc(var(--u)*18)}
+/* small bottles a bit bigger */
+#home .bead,#home .bead.front{left:calc(var(--u)*-46);top:calc(var(--u)*-56);width:calc(var(--u)*92);height:calc(var(--u)*112)}
